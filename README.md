@@ -1,11 +1,8 @@
-# Tiệm len Hiimi (Next.js 14 + Prisma + SQLite)
+# Tiệm len Hiimi 
 
 ## Yêu cầu
 - Node.js 18+
-
-## Cấu hình env
-Copy `.env.example` thành `.env` và điền giá trị.
-
+ 
 ## Chạy local
 ```bash
 npm i
@@ -14,6 +11,3 @@ npm run seed
 npm run dev
 ```
 
-## Tài khoản seed
-- Admin: `admin@hiimi.local` / `Admin@123`
-- User:  `user@hiimi.local` / `User@123`
