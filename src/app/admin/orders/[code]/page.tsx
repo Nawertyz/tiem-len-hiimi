@@ -1,0 +1,124 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { formatVND } from "@/lib/money";
+
+type Order = {
+  code: string;
+  status: string;
+  total: number;
+  depositAmount: number;
+  remainingAmount: number;
+  paymentMethod: "COD" | "BANK_TRANSFER";
+  depositChannel: string;
+  payerName?: string | null;
+  depositProofUrl?: string | null;
+  shippingName: string;
+  shippingPhone: string;
+  shippingAddress: string;
+  note?: string | null;
+};
+
+export default function AdminOrderDetail() {
+  const params = useParams<{ code: string }>();
+  const code = params.code;
+  const [order, setOrder] = useState<Order | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  async function load() {
+    const res = await fetch(`/api/admin/orders/${code}`);
+    if (!res.ok) return;
+    const j = await res.json();
+    setOrder(j);
+  }
+
+  useEffect(() => { load(); }, [code]);
+
+  async function approve() {
+    setMsg(null);
+    const res = await fetch(`/api/admin/orders/${code}/approve-deposit`, { method: "PATCH" });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) return setMsg(j?.message || "Lỗi");
+    setMsg("Đã xác nhận giao dịch ✅");
+    load();
+  }
+
+  async function reject() {
+    setMsg(null);
+    const res = await fetch(`/api/admin/orders/${code}/reject-deposit`, { method: "PATCH" });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) return setMsg(j?.message || "Lỗi");
+    setMsg("Đã từ chối");
+    load();
+  }
+
+  async function setStatus(next: string) {
+    setMsg(null);
+    const res = await fetch(`/api/admin/orders/${code}/status`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ status: next }),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) return setMsg(j?.message || "Lỗi");
+    setMsg("Đã cập nhật trạng thái");
+    load();
+  }
+
+  if (!order) return <div>Đang tải...</div>;
+
+  const isFullTransfer = order.paymentMethod === "BANK_TRANSFER" && order.remainingAmount === 0;
+  const canApprove = ["CHO_COC", "CHO_DUYET_COC", "CHO_XAC_NHAN_GIAO_DICH", "CHO_DUYET_GIAO_DICH"].includes(order.status);
+  const canReject = ["CHO_COC", "CHO_XAC_NHAN_GIAO_DICH", "CHO_DUYET_COC", "CHO_DUYET_GIAO_DICH"].includes(order.status);
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold">Đơn {order.code}</h1>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2 space-y-2">
+          <div className="font-semibold">Thông tin giao hàng</div>
+          <div className="text-sm text-gray-700">{order.shippingName} • {order.shippingPhone}</div>
+          <div className="text-sm text-gray-700">{order.shippingAddress}</div>
+          {order.note ? <div className="text-sm text-gray-600">Ghi chú: {order.note}</div> : null}
+
+          <div className="pt-4 border-t">
+            <div className="font-semibold">{isFullTransfer ? "Giao dịch" : "Cọc"}</div>
+            <div className="text-sm text-gray-700">Kênh: {order.depositChannel}</div>
+            <div className="text-sm text-gray-700">{isFullTransfer ? "Số tiền thanh toán" : "Số tiền cọc"}: {formatVND(order.depositAmount)}</div>
+            {order.payerName ? <div className="text-sm text-gray-700">Người chuyển: {order.payerName}</div> : null}
+            <div className="text-sm text-gray-500">Không yêu cầu khách gửi bill (đối soát tự động)</div>
+          </div>
+
+          <div className="pt-4 border-t flex gap-2 flex-wrap">
+            <Button onClick={approve} disabled={!canApprove}>{isFullTransfer ? "Xác nhận đã thanh toán" : "Xác nhận đã cọc"}</Button>
+            <Button variant="outline" onClick={reject} disabled={!canReject}>Từ chối</Button>
+          </div>
+
+          <div className="pt-4 border-t flex gap-2 flex-wrap">
+            <Button variant="outline" onClick={() => setStatus("DANG_LAM_HANG")} disabled={!['DA_XAC_NHAN_GIAO_DICH','DA_COC'].includes(order.status)}>Bắt đầu làm hàng</Button>
+            <Button variant="outline" onClick={() => setStatus("DANG_GIAO")} disabled={order.status !== "DANG_LAM_HANG"}>Chuyển đang giao</Button>
+            <Button variant="outline" onClick={() => setStatus("HOAN_TAT")} disabled={order.status !== "DANG_GIAO"}>Hoàn tất</Button>
+          </div>
+
+          {msg ? <div className="text-sm text-hiimi-700">{msg}</div> : null}
+        </Card>
+
+        <Card className="h-fit">
+          <div className="font-semibold">Tóm tắt</div>
+          <div className="mt-3 text-sm text-gray-700 space-y-2">
+            <div className="flex justify-between"><span>Tổng đơn</span><span className="font-medium">{formatVND(order.total)}</span></div>
+            <div className="flex justify-between"><span>{isFullTransfer ? "Giao dịch" : "Cọc 30%"}</span><span className="font-medium">{formatVND(order.depositAmount)}</span></div>
+            {order.remainingAmount > 0 ? (
+              <div className="flex justify-between"><span>COD 70%</span><span className="font-medium">{formatVND(order.remainingAmount)}</span></div>
+            ) : null}
+          </div>
+          <div className="mt-4 text-sm font-medium">Trạng thái: {order.status}</div>
+        </Card>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,40 @@
+# ======================
+# SECRETS / ENV
+# ======================
+.env
+.env.*
+!.env.example
+
+# ======================
+# NEXT.JS
+# ======================
+.next/
+out/
+
+# ======================
+# DEPENDENCIES
+# ======================
+node_modules/
+
+# ======================
+# DATABASE (PRISMA SQLITE)
+# ======================
+prisma/dev.db
+prisma/*.db
+prisma/*.db-journal
+prisma/*.sqlite
+prisma/*.sqlite3
+
+# ======================
+# VERCEL
+# ======================
+.vercel/
+
+# ======================
+# LOGS / SYSTEM
+# ======================
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db

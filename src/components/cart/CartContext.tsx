@@ -1,0 +1,82 @@
+"use client";
+
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { getLineTotal } from "@/lib/pricing";
+
+export type CartItem = {
+  productId: string;
+  name: string;
+  price: number;
+  image: string;
+  qty: number;
+  slug: string;
+  stock?: number | undefined;
+  wholesalePrice?: number | null;
+  wholesaleQty?: number | null;
+};
+
+type CartCtx = {
+  items: CartItem[];
+  add: (item: Omit<CartItem, "qty">, qty?: number) => void;
+  remove: (productId: string) => void;
+  setQty: (productId: string, qty: number) => void;
+  clear: () => void;
+  total: number;
+  count: number;
+};
+
+const Ctx = createContext<CartCtx | null>(null);
+const KEY = "hiimi_cart_v1";
+
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+
+  useEffect(() => {
+    const raw = typeof window !== "undefined" ? window.localStorage.getItem(KEY) : null;
+    if (raw) setItems(JSON.parse(raw));
+  }, []);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") window.localStorage.setItem(KEY, JSON.stringify(items));
+  }, [items]);
+
+  const api: CartCtx = useMemo(() => {
+    const add: CartCtx["add"] = (item, qty = 1) => {
+      setItems((prev) => {
+        const found = prev.find((x) => x.productId === item.productId);
+        const maxStock = typeof (item as any).stock === "number" ? (item as any).stock : found?.stock;
+        if (found) {
+          const nextQty = found.qty + qty;
+          const clamped = typeof maxStock === "number" ? Math.min(nextQty, maxStock) : nextQty;
+          return prev.map((x) => (x.productId === item.productId ? { ...x, ...item, qty: Math.max(1, clamped) } : x));
+        }
+        const initQty = typeof maxStock === "number" ? Math.min(qty, maxStock) : qty;
+        return [...prev, { ...item, qty: Math.max(1, initQty) }];
+      });
+    };
+    const remove: CartCtx["remove"] = (productId) => setItems((prev) => prev.filter((x) => x.productId !== productId));
+    const setQty: CartCtx["setQty"] = (productId, qty) =>
+      setItems((prev) =>
+        prev.map((x) => {
+          if (x.productId !== productId) return x;
+          const maxStock = typeof x.stock === "number" ? x.stock : undefined;
+          const clamped = typeof maxStock === "number" ? Math.min(qty, maxStock) : qty;
+          return { ...x, qty: Math.max(1, clamped) };
+        })
+      );
+    const clear = () => setItems([]);
+
+    const total = items.reduce((s, x) => s + getLineTotal(x.price, x.qty, x.wholesalePrice, x.wholesaleQty), 0);
+    const count = items.reduce((s, x) => s + x.qty, 0);
+
+    return { items, add, remove, setQty, clear, total, count };
+  }, [items]);
+
+  return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
+}
+
+export function useCart() {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useCart must be used inside CartProvider");
+  return ctx;
+}

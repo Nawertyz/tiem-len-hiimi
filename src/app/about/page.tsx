@@ -1,0 +1,47 @@
+import { Card } from "@/components/ui/Card";
+import { getSiteContent } from "@/lib/siteContent";
+
+export default async function AboutPage() {
+  const site = await getSiteContent();
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold">Giới thiệu</h1>
+      <Card>
+        <p className="text-gray-600" style={{ whiteSpace: "pre-line" }}>
+          {site.aboutBody}
+        </p>
+      </Card>
+
+      <section className="grid gap-4 md:grid-cols-3">
+        <Card id="chinh-sach-doi-tra">
+          <div className="font-semibold mb-2">Chính sách đổi trả</div>
+          <p className="text-sm text-gray-600">
+            - Đổi trả trong vòng 3 ngày kể từ khi nhận hàng đối với sản phẩm lỗi do shop (sai mẫu, bung chỉ, rách, bẩn nặng).<br />
+            - Sản phẩm phải còn nguyên tem mác, chưa qua sử dụng và còn đủ phụ kiện đi kèm.<br />
+            - Vui lòng inbox fanpage/Zalo để gửi hình ảnh và thông tin đơn hàng trước khi đổi.
+          </p>
+        </Card>
+
+        <Card id="chinh-sach-van-chuyen">
+          <div className="font-semibold mb-2">Chính sách vận chuyển</div>
+          <p className="text-sm text-gray-600">
+            - Giao hàng toàn quốc qua đơn vị vận chuyển đối tác (GHN/GHTK/Ninja… tuỳ bạn cài đặt thực tế).<br />
+            - Thời gian giao hàng dự kiến: 2–5 ngày nội thành, 3–7 ngày tỉnh.<br />
+            - Phí ship được báo chi tiết khi xác nhận đơn, có thể thay đổi theo khu vực và khối lượng.
+          </p>
+        </Card>
+
+        <Card id="chinh-sach-si-le">
+          <div className="font-semibold mb-2">Chính sách sỉ / lẻ</div>
+          <p className="text-sm text-gray-600">
+            - Đơn dưới 30 sản phẩm: áp dụng giá lẻ hiển thị trên website.<br />
+            - Từ 30 sản phẩm của cùng một mẫu trở lên: áp dụng giá sỉ ưu đãi.<br />
+            - Ví dụ: giá lẻ 75.000đ/1 sản phẩm, khi đặt từ 30 sản phẩm trở lên, đơn giá còn 65.000đ/1 sản phẩm.<br />
+            - Bạn có thể chỉnh phần giảm giá trong file <code>src/lib/pricing.ts</code> cho phù hợp với shop.
+          </p>
+        </Card>
+      </section>
+
+    </div>
+  );
+}

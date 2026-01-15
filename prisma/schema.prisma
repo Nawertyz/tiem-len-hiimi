@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         String   @default("USER") // USER | ADMIN
+  phone        String?
+
+  // ✅ Địa chỉ mặc định của user (ID ViettelPost)
+  provinceId   Int?
+  districtId   Int?
+  wardId       Int?
+  street       String?  // số nhà + tên đường
+  addressNote  String?  // địa chỉ thêm (tuỳ chọn)
+
+  createdAt    DateTime @default(now())
+
+  orders       Order[]
+}
+
+
+model Product {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  price           Int
+  quantity        Int      @default(0)
+  description     String
+  category        String
+  imagesJson      String   // JSON string of image URLs
+  isActive        Boolean  @default(true)
+  // Giá sỉ tuỳ từng sản phẩm (optional)
+  // Nếu wholesalePrice và wholesaleQty có giá trị,
+  // khi mua đủ wholesaleQty trở lên sẽ áp dụng đơn giá wholesalePrice.
+  wholesalePrice  Int?
+  wholesaleQty    Int?
+  weightGram      Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Order {
+  id                String   @id @default(cuid())
+  code              String   @unique
+
+  status            String   @default("CHO_COC")
+  // CHO_COC | CHO_XAC_NHAN_GIAO_DICH | CHO_DUYET_COC | CHO_DUYET_GIAO_DICH | DA_XAC_NHAN_GIAO_DICH | DANG_LAM_HANG | DANG_GIAO | HOAN_TAT | HUY
+
+  userId            String
+  user              User     @relation(fields: [userId], references: [id])
+
+  itemsTotal        Int
+  shippingFee       Int      @default(0)
+  total             Int
+  depositAmount     Int
+  remainingAmount   Int
+
+  paymentMethod     String   @default("COD") // COD | BANK_TRANSFER
+
+  depositChannel    String   @default("TIMO")
+  // TIMO (đối soát qua email thông báo)
+
+  shippingName      String
+  shippingPhone     String
+  shippingAddress   String
+  note              String?
+
+  payerName         String?
+  depositProofUrl   String?
+  depositDeclaredAt DateTime?
+  depositApprovedAt DateTime?
+  stockDeductedAt   DateTime?
+  makingStartedAt   DateTime?
+  shippedAt         DateTime?
+  completedAt       DateTime?
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  items             OrderItem[]
+  events            OrderEvent[]
+
+  // ✅ opposite relation cho BankTransaction.matchedOrder
+  bankTransactions  BankTransaction[] @relation("BankTxMatchedOrder")
+}
+
+model OrderItem {
+  id            String @id @default(cuid())
+  orderId       String
+  order         Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId     String
+  nameSnapshot  String
+  priceSnapshot Int
+  quantity      Int
+  imageSnapshot String
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  type      String
+  // PLACED | DEPOSIT_DECLARED | DEPOSIT_APPROVED | MAKING_STARTED | SHIPPED | COMPLETED | CANCELED
+
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+// Bảng giao dịch ngân hàng để đối soát (tuỳ chọn).
+// Bạn có thể nhập giao dịch thủ công (hoặc sau này tích hợp nguồn tự động),
+// rồi chạy route đối soát để tự động duyệt đơn khi khớp mã đơn + số tiền.
+model BankTransaction {
+  id         String   @id @default(cuid())
+  bank       String   // TECHCOMBANK
+  amount     Int
+  content    String
+  occurredAt DateTime?
+  createdAt  DateTime @default(now())
+
+  matchedOrderId String?
+  matchedOrder   Order?   @relation("BankTxMatchedOrder", fields: [matchedOrderId], references: [id])
+
+  @@index([bank, createdAt])
+  @@index([content])
+  @@index([matchedOrderId])
+}
