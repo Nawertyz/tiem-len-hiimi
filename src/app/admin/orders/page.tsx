@@ -29,6 +29,8 @@ export default async function AdminOrders({ searchParams }: { searchParams: { ta
       total: true,
       depositChannel: true,
       paymentMethod: true,
+      depositAmount: true,
+      remainingAmount: true,
       createdAt: true,
       note: true,
     },
@@ -37,8 +39,14 @@ export default async function AdminOrders({ searchParams }: { searchParams: { ta
   const waitingStatuses = ["CHO_COC", "CHO_XAC_NHAN_GIAO_DICH"];
   const waiting = orders.filter((o) => waitingStatuses.includes(o.status) && o.createdAt >= cutoff10m);
   const overdue = orders.filter((o) => waitingStatuses.includes(o.status) && o.createdAt < cutoff10m);
-  const paidDeposit = orders.filter((o) => ["DA_COC"].includes(o.status));
-  const paidFull = orders.filter((o) => ["DA_XAC_NHAN_GIAO_DICH"].includes(o.status));
+  // ✅ Tách rõ "đơn cọc (COD)" và "đơn chuyển khoản 100%".
+  // Tránh trường hợp remainingAmount null/0 khiến bị lẫn tab.
+  const paidDeposit = orders.filter(
+    (o) => ["DA_COC", "DA_XAC_NHAN_GIAO_DICH"].includes(o.status) && o.paymentMethod === "COD"
+  );
+  const paidFull = orders.filter(
+    (o) => ["DA_COC", "DA_XAC_NHAN_GIAO_DICH"].includes(o.status) && o.paymentMethod === "BANK_TRANSFER"
+  );
   const making = orders.filter((o) => ["DANG_LAM_HANG"].includes(o.status));
   const shipping = orders.filter((o) => ["DANG_GIAO"].includes(o.status));
   const done = orders.filter((o) => ["HOAN_TAT"].includes(o.status));

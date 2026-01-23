@@ -1,9 +1,10 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/components/cart/CartContext";
-import { formatVND, roundToThousand } from "@/lib/money";
+import { formatVND } from "@/lib/money";
 import {
   getUnitPrice,
   getLineTotal,
@@ -13,10 +14,80 @@ import {
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 
+type Mode = "PAY" | "DELETE";
+
 export default function CartPage() {
-  const { items, setQty, remove, total } = useCart();
-  const deposit = roundToThousand(total * 0.3);
-  const remain = total - deposit;
+  const { items, setQty, remove } = useCart();
+
+  // ✅ 1 checkbox duy nhất, tùy MODE sẽ là chọn để thanh toán hoặc chọn để xóa
+  const [mode, setMode] = useState<Mode>("PAY");
+
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [didInitSelect, setDidInitSelect] = useState(false);
+
+  useEffect(() => {
+    if (items.length === 0) {
+      setSelectedIds([]);
+      setDidInitSelect(false);
+      setMode("PAY");
+      return;
+    }
+
+    // ✅ chỉ auto tick tất cả 1 lần duy nhất khi mới có items
+    if (!didInitSelect) {
+      setSelectedIds(items.map((x) => x.productId));
+      setDidInitSelect(true);
+      return;
+    }
+
+    // ✅ sync: bỏ những id không còn tồn tại (khi item bị xóa)
+    setSelectedIds((prev) =>
+      prev.filter((id) => items.some((x) => x.productId === id))
+    );
+  }, [items, didInitSelect]);
+
+  const selectedTotal = useMemo(() => {
+    // chỉ tính tiền khi mode = PAY
+    if (mode !== "PAY") return 0;
+    return items
+      .filter((it) => selectedIds.includes(it.productId))
+      .reduce(
+        (s, it) =>
+          s +
+          getLineTotal(it.price, it.qty, it.wholesalePrice, it.wholesaleQty),
+        0
+      );
+  }, [items, selectedIds, mode]);
+
+  const allSelected = items.length > 0 && selectedIds.length === items.length;
+
+  function toggleAll() {
+    setSelectedIds(allSelected ? [] : items.map((x) => x.productId));
+  }
+
+  function toggleOne(id: string) {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  }
+
+  function goCheckout() {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(
+      "hiimi_cart_selected_v1",
+      JSON.stringify(selectedIds)
+    );
+  }
+
+  function deleteSelected() {
+    if (selectedIds.length === 0) return;
+    // Xóa các sản phẩm đã chọn
+    selectedIds.forEach((id) => remove(id));
+    setSelectedIds([]);
+    setMode("PAY"); // xóa xong quay về PAY cho dễ dùng
+  }
+
+  const checkboxClass = "h-6 w-6 cursor-pointer accent-pink-500";
 
   return (
     <div className="space-y-6">
@@ -35,6 +106,46 @@ export default function CartPage() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-3">
+            {/* ===== Header chọn tất cả + chuyển MODE ===== */}
+            <Card className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-4">
+                <label className="flex items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    className={checkboxClass}
+                    checked={allSelected}
+                    onChange={toggleAll}
+                  />
+                  Chọn tất cả
+                </label>
+
+                <div className="text-sm text-gray-600">
+                  Đã chọn:{" "}
+                  <span className="font-semibold">{selectedIds.length}</span> /{" "}
+                  {items.length}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {/* ✅ FIX: default -> solid */}
+                <Button
+                  variant={mode === "PAY" ? "solid" : "outline"}
+                  onClick={() => setMode("PAY")}
+                >
+                  Thanh toán
+                </Button>
+
+                {/* ✅ FIX: default -> solid */}
+                <Button
+                  variant={mode === "DELETE" ? "solid" : "outline"}
+                  onClick={() => setMode("DELETE")}
+                >
+                  Xóa
+                </Button>
+              </div>
+            </Card>
+
+            {/* ===== List items ===== */}
             {items.map((it) => {
               const unitPrice = getUnitPrice(
                 it.price,
@@ -51,6 +162,19 @@ export default function CartPage() {
 
               return (
                 <Card key={it.productId} className="flex gap-4 items-center">
+                  {/* ✅ 1 checkbox duy nhất */}
+                  <div className="pl-2">
+                    <input
+                      type="checkbox"
+                      className={checkboxClass}
+                      checked={selectedIds.includes(it.productId)}
+                      onChange={() => toggleOne(it.productId)}
+                      title={
+                        mode === "DELETE" ? "Chọn để xóa" : "Chọn để thanh toán"
+                      }
+                    />
+                  </div>
+
                   <div className="relative h-20 w-28 rounded-xl overflow-hidden border">
                     <Image
                       src={it.image}
@@ -67,42 +191,66 @@ export default function CartPage() {
                       Đơn giá: {formatVND(unitPrice)}
                     </div>
 
-                    {/* ✅ Luôn hiển thị thông báo giá sỉ (dù chưa đủ số lượng) */}
+                    {/* ✅ Luôn hiển thị thông báo giá sỉ */}
                     {it.wholesalePrice && it.wholesaleQty ? (
                       <div className="text-sm text-emerald-700 font-medium mt-1">
-                        Giá sỉ: {formatVND(it.wholesalePrice)} từ {it.wholesaleQty} sản phẩm trở lên.
+                        Giá sỉ: {formatVND(it.wholesalePrice)} từ{" "}
+                        {it.wholesaleQty} sản phẩm trở lên.
                         {it.qty >= it.wholesaleQty ? (
-                          <span className="ml-2 text-emerald-600 text-xs font-semibold">✅ Đang áp dụng giá sỉ</span>
+                          <span className="ml-2 text-emerald-600 text-xs font-semibold">
+                            ✅ Đang áp dụng giá sỉ
+                          </span>
                         ) : null}
                       </div>
                     ) : (
                       <div className="text-sm text-emerald-700 font-medium mt-1">
-                        Giá sỉ: {formatVND(it.price - DEFAULT_WHOLESALE_DISCOUNT)} từ {DEFAULT_WHOLESALE_QTY} sản phẩm trở lên.
+                        Giá sỉ:{" "}
+                        {formatVND(it.price - DEFAULT_WHOLESALE_DISCOUNT)} từ{" "}
+                        {DEFAULT_WHOLESALE_QTY} sản phẩm trở lên.
                         {it.qty >= DEFAULT_WHOLESALE_QTY ? (
-                          <span className="ml-2 text-emerald-600 text-xs font-semibold">✅ Đang áp dụng giá sỉ</span>
+                          <span className="ml-2 text-emerald-600 text-xs font-semibold">
+                            ✅ Đang áp dụng giá sỉ
+                          </span>
                         ) : null}
                       </div>
                     )}
 
-                    {/* Điều chỉnh số lượng: có -, ô nhập số, và + */}
+                    {/* ✅ Điều chỉnh số lượng: bấm "-" tới 0 -> XÓA */}
                     <div className="mt-2 flex items-center gap-2">
                       <button
                         className="rounded-full border px-3 py-1"
-                        onClick={() =>
-                          setQty(it.productId, Math.max(1, it.qty - 1))
-                        }
+                        onClick={() => {
+                          const next = it.qty - 1;
+                          if (next <= 0) {
+                            remove(it.productId);
+                            setSelectedIds((prev) =>
+                              prev.filter((id) => id !== it.productId)
+                            );
+                          } else {
+                            setQty(it.productId, next);
+                          }
+                        }}
                       >
                         -
                       </button>
 
                       <input
                         type="number"
-                        min={1}
+                        min={0}
                         value={it.qty}
                         onChange={(e) => {
                           const v = Number(e.target.value);
-                          const next = Number.isNaN(v) || v <= 0 ? 1 : v;
-                          setQty(it.productId, next);
+                          if (Number.isNaN(v)) return;
+
+                          if (v <= 0) {
+                            remove(it.productId);
+                            setSelectedIds((prev) =>
+                              prev.filter((id) => id !== it.productId)
+                            );
+                            return;
+                          }
+
+                          setQty(it.productId, v);
                         }}
                         className="w-16 rounded border px-2 py-1 text-center text-sm"
                       />
@@ -116,9 +264,14 @@ export default function CartPage() {
 
                       <button
                         className="text-sm text-red-600 hover:underline ml-2"
-                        onClick={() => remove(it.productId)}
+                        onClick={() => {
+                          remove(it.productId);
+                          setSelectedIds((prev) =>
+                            prev.filter((id) => id !== it.productId)
+                          );
+                        }}
                       >
-                        Xóa
+                        Xóa ngay
                       </button>
                     </div>
                   </div>
@@ -129,28 +282,68 @@ export default function CartPage() {
             })}
           </div>
 
+          {/* ===== Sidebar ===== */}
           <Card className="h-fit">
-            <div className="font-semibold text-lg">Tóm tắt</div>
-            <div className="mt-3 text-sm text-gray-700 space-y-2">
-              <div className="flex justify-between">
-                <span>Tổng đơn</span>
-                <span className="font-medium">{formatVND(total)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Cọc 30%</span>
-                <span className="font-medium">{formatVND(deposit)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>COD 70%</span>
-                <span className="font-medium">{formatVND(remain)}</span>
-              </div>
-              <div className="text-xs text-gray-500 pt-2">
-                * Bắt buộc cọc 30% trước, phần còn lại COD.
-              </div>
-            </div>
-            <Link href="/checkout" className="mt-4 block">
-              <Button className="w-full">Tiến hành đặt hàng</Button>
-            </Link>
+            {mode === "PAY" ? (
+              <>
+                <div className="font-semibold text-lg">Tóm tắt</div>
+                <div className="mt-3 text-sm text-gray-700 space-y-2">
+                  <div className="flex justify-between">
+                    <span>Tổng đã chọn</span>
+                    <span className="font-medium">{formatVND(selectedTotal)}</span>
+                  </div>
+                </div>
+
+                <Link
+                  href="/checkout"
+                  className="mt-4 block"
+                  onClick={(e) => {
+                    if (selectedIds.length === 0) {
+                      e.preventDefault();
+                      return;
+                    }
+                    goCheckout();
+                  }}
+                >
+                  <Button className="w-full" disabled={selectedIds.length === 0}>
+                    Đặt hàng ({selectedIds.length} sản phẩm)
+                  </Button>
+                </Link>
+
+                {selectedIds.length === 0 ? (
+                  <div className="text-xs text-red-600 mt-2">
+                    Vui lòng chọn sản phẩm để thanh toán.
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <div className="font-semibold text-lg text-red-600">
+                  Xóa sản phẩm
+                </div>
+                <div className="mt-3 text-sm text-gray-700 space-y-2">
+                  <div className="flex justify-between">
+                    <span>Đã chọn để xóa</span>
+                    <span className="font-medium">{selectedIds.length}</span>
+                  </div>
+                </div>
+
+                <Button
+                  className="w-full mt-4"
+                  variant="outline"
+                  disabled={selectedIds.length === 0}
+                  onClick={deleteSelected}
+                >
+                  Xóa 
+                </Button>
+
+                {selectedIds.length === 0 ? (
+                  <div className="text-xs text-red-600 mt-2">
+                    Tick sản phẩm rồi bấm “Xóa đã chọn”.
+                  </div>
+                ) : null}
+              </>
+            )}
           </Card>
         </div>
       )}

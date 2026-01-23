@@ -96,7 +96,7 @@ export async function POST(req: Request) {
         `Bạn vừa yêu cầu đặt lại mật khẩu. Mở link sau để tạo mật khẩu mới (hết hạn sau 30 phút):\n` +
         `${resetUrl}\n\n` +
         `Nếu bạn không yêu cầu, hãy bỏ qua email này.\n\n` +
-        `Tiệm len Hiimi`,
+        `Tiệm Len Hiimi`,
     });
   } catch (e: any) {
     console.error("sendMail failed:", e);

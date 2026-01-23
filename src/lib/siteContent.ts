@@ -24,7 +24,7 @@ export type SiteContent = {
 const DEFAULT_CONTENT: SiteContent = {
   heroTitle: "Móc len thủ công",
   heroSubtitle: "Làm bằng cả sự tỉ mỉ và yêu thương.",
-  aboutTitle: "Tiệm len Hiimi",
+  aboutTitle: "Tiệm Len Hiimi",
   aboutBody:
     "Sản phẩm móc len thủ công – làm bằng cả sự tỉ mỉ và yêu thương. Bạn có thể chỉnh sửa nội dung này trong trang Admin.",
   hotline: "0916846860",

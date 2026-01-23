@@ -311,9 +311,6 @@ export default function AccountPage() {
                   <div className="text-sm font-medium text-gray-800">Địa chỉ mặc định</div>
                   <div className="text-xs text-gray-500 mt-1">
                     Chọn theo cấp <b>Tỉnh/TP → Quận/Huyện → Phường/Xã</b>, nhập <b>Số nhà + Tên đường</b>. “Địa chỉ thêm” là tuỳ chọn.
-                    <div className="mt-1">
-                      <b>Lưu ý:</b> Danh sách tỉnh/thành đang lấy theo dữ liệu trước khi sáp nhập.
-                    </div>
                   </div>
 
                   <div className="grid gap-3 md:grid-cols-3 mt-3">

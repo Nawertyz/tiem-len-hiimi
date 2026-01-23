@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { formatVND } from "@/lib/money";
+import { ExpiredActions } from "@/components/orders/ExpiredActions";
 
 type OrderDTO = {
   code: string;
@@ -18,23 +19,34 @@ type OrderDTO = {
   depositChannel: string;
   paymentMethod: "COD" | "BANK_TRANSFER";
   createdAt: string;
+  depositApprovedAt?: string | null;
 };
 
-const DONE_STATUSES = ["DA_XAC_NHAN_GIAO_DICH", "DANG_LAM_HANG", "DANG_GIAO", "HOAN_TAT"];
+// ✅ DONE: khi đã đối soát xong / đã xác nhận cọc / hoặc đã sang các bước sau
+const DONE_STATUSES = ["DA_COC", "DA_XAC_NHAN_GIAO_DICH", "DANG_LAM_HANG", "DANG_GIAO", "HOAN_TAT"];
 
-function statusLabel(order: OrderDTO) {
+// ✅ cửa sổ thanh toán 10 phút
+const PAYMENT_WINDOW_MS = 10 * 60 * 1000;
+
+// ✅ nếu email về trễ, cho thêm “grace” 60s để vẫn đối soát được sau khi hết 10 phút UI
+const GRACE_MS = 60 * 1000;
+
+function statusLabel(order: OrderDTO, isExpired: boolean) {
+  if (isExpired) return "Quá hạn thanh toán";
+
   const isFull = order.paymentMethod === "BANK_TRANSFER" && order.remainingAmount === 0;
+
   switch (order.status) {
     case "CHO_COC":
-      return "Chờ chuyển khoản";
-    case "CHO_DUYET_COC":
-      return "Đang chờ hệ thống xác nhận";
     case "CHO_XAC_NHAN_GIAO_DICH":
       return "Chờ chuyển khoản";
+    case "CHO_DUYET_COC":
     case "CHO_DUYET_GIAO_DICH":
       return "Đang chờ hệ thống xác nhận";
     case "DA_XAC_NHAN_GIAO_DICH":
       return isFull ? "Đã xác nhận giao dịch" : "Đã xác nhận cọc";
+    case "DA_COC":
+      return "Đã xác nhận cọc";
     default:
       return order.status;
   }
@@ -43,6 +55,7 @@ function statusLabel(order: OrderDTO) {
 export default function DepositPage() {
   const params = useParams<{ code?: string | string[] }>();
   const raw = params?.code;
+
   const code = useMemo(() => {
     if (!raw) return "";
     const v = Array.isArray(raw) ? raw[0] : raw;
@@ -88,29 +101,27 @@ export default function DepositPage() {
       const res = await fetch(`/api/reconcile?code=${encodeURIComponent(code)}`, {
         cache: "no-store",
       });
-
-      // Nếu muốn debug nhanh, mở comment dòng dưới:
-      // console.log("reconcile:", await res.clone().json().catch(() => null));
-
-      // Không cần làm gì ở đây, vì sau đó loadOrder sẽ lấy trạng thái mới
       await res.json().catch(() => null);
     } catch {
-      // im lặng để tránh spam UI; có thể console.warn nếu bạn muốn
-      // console.warn("reconcile error:", e);
+      // im lặng tránh spam UI
     }
   }
 
-  // ✅ Load lần đầu: đối soát trước, rồi load order
+  // ✅ Load lần đầu: KHÔNG chặn theo remainingSec nữa
   useEffect(() => {
     if (!code) return;
     (async () => {
+      const j = await loadOrder();
       await reconcile();
-      await loadOrder();
+
+      if (j && DONE_STATUSES.includes(j.status)) {
+        router.push(`/orders/${code}`);
+      }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
-  // ✅ Polling: cứ vài giây lại đối soát -> load order -> redirect nếu DONE
+  // ✅ Polling: chỉ dừng khi DONE hoặc hết hạn thật sự (theo createdAt)
   useEffect(() => {
     if (!code) return;
 
@@ -119,18 +130,28 @@ export default function DepositPage() {
 
     const poll = async () => {
       try {
-        // 1) đối soát email (auto approve)
         await reconcile();
-
-        // 2) load lại order để lấy trạng thái mới
         const j = await loadOrder();
-        if (canceled || !j) {
+        if (canceled) return;
+
+        if (!j) {
           timer = setTimeout(poll, 10000);
           return;
         }
 
+        // ✅ DONE => chuyển trang timeline
         if (DONE_STATUSES.includes(j.status)) {
           router.push(`/orders/${code}`);
+          return;
+        }
+
+        // ✅ kiểm tra hết hạn dựa trên createdAt (không dựa remainingSec)
+        const created = new Date(j.createdAt).getTime();
+        const expiredHard = Date.now() - created > PAYMENT_WINDOW_MS + GRACE_MS;
+
+        // nếu đã quá hạn thật và vẫn chưa đối soát => dừng poll + ép UI hiện expired
+        if (expiredHard && !j.depositApprovedAt) {
+          setRemainingSec(0);
           return;
         }
 
@@ -149,7 +170,7 @@ export default function DepositPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, router]);
 
-  // Đếm ngược 10 phút giữ đơn
+  // ✅ Đếm ngược 10 phút (chỉ để hiển thị UI)
   useEffect(() => {
     if (!order?.createdAt) {
       setRemainingSec(null);
@@ -157,7 +178,7 @@ export default function DepositPage() {
     }
 
     const created = new Date(order.createdAt).getTime();
-    const expireAt = created + 10 * 60 * 1000;
+    const expireAt = created + PAYMENT_WINDOW_MS;
 
     const tick = () => {
       const sec = Math.max(0, Math.floor((expireAt - Date.now()) / 1000));
@@ -197,6 +218,8 @@ export default function DepositPage() {
 
   const mm = typeof remainingSec === "number" ? Math.floor(remainingSec / 60) : 0;
   const ss = typeof remainingSec === "number" ? String(remainingSec % 60).padStart(2, "0") : "00";
+
+  // ✅ isExpired UI: chỉ dựa countdown (để render), còn “dừng poll” đã xử lý ở poll (expiredHard)
   const isExpired = typeof remainingSec === "number" && remainingSec <= 0;
 
   if (!order && !pageError) return <div className="p-6">Đang tải đơn...</div>;
@@ -232,8 +255,9 @@ export default function DepositPage() {
           <div className="text-sm text-gray-500">Mã đơn hàng</div>
           <div className="text-3xl font-extrabold tracking-wider">{order!.code}</div>
         </div>
+
         <span className="px-4 py-2 rounded-full bg-blue-100 text-blue-700 text-sm font-medium">
-          {statusLabel(order!)}
+          {statusLabel(order!, isExpired)}
         </span>
       </div>
 
@@ -241,6 +265,7 @@ export default function DepositPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <div>
             <div className="font-semibold">Tóm tắt thanh toán</div>
+
             <div className="mt-2 text-sm text-gray-700 space-y-2">
               <div className="flex justify-between">
                 <span>Tiền hàng</span>
@@ -268,27 +293,35 @@ export default function DepositPage() {
               )}
             </div>
 
-            <div className="mt-4 text-sm text-gray-600">
-              Nội dung chuyển khoản: <span className="font-semibold">{transferNote}</span>
-            </div>
+            {!isExpired ? (
+              <>
+                <div className="mt-4 text-sm text-gray-600">
+                  Nội dung chuyển khoản: <span className="font-semibold">{transferNote}</span>
+                </div>
 
-            <div className="mt-3 flex gap-2 flex-wrap">
-              <Button variant="outline" onClick={() => copy(String(order!.depositAmount))}>
-                Copy số tiền
-              </Button>
-              <Button variant="outline" onClick={() => copy(transferNote)}>
-                Copy nội dung
-              </Button>
-            </div>
+                <div className="mt-3 flex gap-2 flex-wrap">
+                  <Button variant="outline" onClick={() => copy(String(order!.depositAmount))}>
+                    Copy số tiền
+                  </Button>
+                  <Button variant="outline" onClick={() => copy(transferNote)}>
+                    Copy nội dung
+                  </Button>
+                </div>
 
-            <div className="mt-3 text-xs text-gray-500">
-              * Chuyển khoản đúng <b>số tiền</b> và <b>nội dung</b> để hệ thống/ shop đối chiếu. Trang sẽ tự cập nhật trạng thái.
-            </div>
+                <div className="mt-3 text-xs text-gray-500">
+                  * Chuyển khoản đúng <b>số tiền</b> và <b>nội dung</b> để hệ thống/ shop đối chiếu. Trang sẽ tự cập nhật
+                  trạng thái.
+                </div>
+              </>
+            ) : null}
 
             {msg ? <div className="text-sm text-hiimi-700 mt-3">{msg}</div> : null}
 
-            {remainingSec === 0 && !DONE_STATUSES.includes(order!.status) ? (
-              <div className="text-sm text-red-600 mt-3">Đơn đã hết hạn (quá 10 phút). Vui lòng đặt lại đơn.</div>
+            {isExpired && !DONE_STATUSES.includes(order!.status) && !order!.depositApprovedAt ? (
+              <>
+                <div className="text-sm text-red-600 mt-3">Đơn đã hết hạn (quá 10 phút). Vui lòng đặt lại đơn.</div>
+                <ExpiredActions orderCode={order!.code} />
+              </>
             ) : null}
           </div>
 
@@ -307,7 +340,8 @@ export default function DepositPage() {
                 <div className="rounded-2xl border bg-amber-50 p-4 text-amber-800 text-sm">
                   <div className="font-semibold mb-1">Đơn đã quá hạn thanh toán</div>
                   <div>
-                    Đã quá 10 phút kể từ lúc tạo đơn nên hệ thống không hiển thị mã QR nữa. Vui lòng tạo đơn mới hoặc liên hệ shop để được hỗ trợ.
+                    Đã quá 10 phút kể từ lúc tạo đơn nên hệ thống không hiển thị mã QR nữa. Vui lòng tạo đơn mới hoặc liên
+                    hệ shop để được hỗ trợ.
                   </div>
                 </div>
               ) : (
@@ -330,20 +364,23 @@ export default function DepositPage() {
                 </>
               )}
 
-              <div className="mt-4 text-sm text-gray-700 space-y-1 text-center">
-                <div>
-                  <span className="font-medium">Ngân hàng:</span> {bankCode}
+              {!isExpired ? (
+                <div className="mt-4 text-sm text-gray-700 space-y-1 text-center">
+                  <div>
+                    <span className="font-medium">Ngân hàng:</span> {bankCode}
+                  </div>
+                  <div>
+                    <span className="font-medium">Số TK:</span> {bankAcc || "(chưa cấu hình env)"}
+                  </div>
+                  <div>
+                    <span className="font-medium">Chủ TK:</span> {bankName || "(chưa cấu hình env)"}
+                  </div>
+                  <div className="text-xs text-gray-500 mt-2">
+                    * Quét QR bằng app ngân hàng hoặc MoMo (chuyển khoản tới ngân hàng) để tự điền số tiền &amp; nội dung
+                    (tuỳ app).
+                  </div>
                 </div>
-                <div>
-                  <span className="font-medium">Số TK:</span> {bankAcc || "(chưa cấu hình env)"}
-                </div>
-                <div>
-                  <span className="font-medium">Chủ TK:</span> {bankName || "(chưa cấu hình env)"}
-                </div>
-                <div className="text-xs text-gray-500 mt-2">
-                  * Quét QR bằng app ngân hàng hoặc MoMo (chuyển khoản tới ngân hàng) để tự điền số tiền &amp; nội dung (tuỳ app).
-                </div>
-              </div>
+              ) : null}
             </div>
           </div>
         </div>

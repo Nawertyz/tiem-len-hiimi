@@ -22,13 +22,11 @@ function Circle({ state }: { state: StepState }) {
   return <div className="h-11 w-11 rounded-full bg-gray-200" />;
 }
 
-export function OrderTimeline({ steps, badge }: { steps: TimelineStep[]; badge: string }) {
+export function OrderTimeline({ steps }: { steps: TimelineStep[] }) {
   return (
     <div className="w-full max-w-2xl">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-xl font-semibold">Theo dõi đơn hàng</h3>
-        <span className="px-4 py-2 rounded-full bg-blue-100 text-blue-700 text-sm font-medium">{badge}</span>
-      </div>
+        <h3 className="text-xl font-semibold">Theo dõi đơn hàng</h3></div>
 
       <div className="relative">
         {steps.map((s, idx) => {

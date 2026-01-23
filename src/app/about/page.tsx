@@ -14,7 +14,8 @@ export default async function AboutPage() {
 
       <section className="grid gap-4 md:grid-cols-3">
         <Card id="chinh-sach-doi-tra">
-          <div className="font-semibold mb-2">Chính sách đổi trả</div>
+          <div className="font-semibold mb-2"><span id="doi-tra"></span>
+Chính sách đổi trả</div>
           <p className="text-sm text-gray-600">
             - Đổi trả trong vòng 3 ngày kể từ khi nhận hàng đối với sản phẩm lỗi do shop (sai mẫu, rách, bẩn nặng).<br />
             - Sản phẩm phải còn nguyên tem mác, chưa qua sử dụng và còn đủ phụ kiện đi kèm.<br />
@@ -24,7 +25,8 @@ export default async function AboutPage() {
         </Card>
 
         <Card id="chinh-sach-van-chuyen">
-          <div className="font-semibold mb-2">Chính sách vận chuyển</div>
+          <div className="font-semibold mb-2"><span id="van-chuyen"></span>
+Chính sách vận chuyển</div>
           <p className="text-sm text-gray-600">
             - Giao hàng toàn quốc qua đơn vị vận chuyển đối tác.<br />
             - Thời gian giao hàng dự kiến: 2–5 ngày nội thành, 3–7 ngày tỉnh.<br />

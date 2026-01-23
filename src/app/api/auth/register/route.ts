@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { generateOtpCode, hashOtp } from "@/lib/otp";
+import { sendRegisterOtpEmail } from "@/lib/otpEmail";
 
 const schema = z.object({
   email: z.string().email().transform((v) => v.trim().toLowerCase()).refine((v) => v.endsWith("@gmail.com"), { message: "Email phải kết thúc bằng @gmail.com" }),
@@ -20,8 +22,37 @@ export async function POST(req: Request) {
   const exists = await prisma.user.findUnique({ where: { email } });
   if (exists) return NextResponse.json({ message: "Email đã tồn tại" }, { status: 409 });
 
+  // ✅ Không tạo user ngay. Gửi OTP để xác nhận email tránh fake email.
   const passwordHash = await bcrypt.hash(password, 10);
-  await prisma.user.create({ data: { email, name: name ?? undefined, passwordHash, role: "USER" } });
 
-  return NextResponse.json({ ok: true });
+  const otpLength: 6 | 8 = (process.env.OTP_LENGTH === "8" ? 8 : 6) as any;
+  const code = generateOtpCode(otpLength);
+  const codeHash = await hashOtp(code);
+
+  const expiresMinutes = Number(process.env.OTP_EXPIRES_MINUTES || 10);
+  const expiresAt = new Date(Date.now() + expiresMinutes * 60 * 1000);
+
+  // Upsert theo email: mỗi lần đăng ký lại sẽ ghi đè OTP cũ
+  await prisma.emailOtp.upsert({
+    where: { email },
+    update: {
+      name: name ?? undefined,
+      passwordHash,
+      codeHash,
+      expiresAt,
+      attempts: 0,
+    },
+    create: {
+      email,
+      name: name ?? undefined,
+      passwordHash,
+      codeHash,
+      expiresAt,
+      attempts: 0,
+    },
+  });
+
+  await sendRegisterOtpEmail({ to: email, code, expiresMinutes });
+
+  return NextResponse.json({ ok: true, requiresOtp: true });
 }

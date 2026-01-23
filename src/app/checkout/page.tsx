@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart/CartContext";
+import { getLineTotal } from "@/lib/pricing";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -13,7 +14,40 @@ import { formatVND, roundToThousand } from "@/lib/money";
 export default function CheckoutPage() {
   const { data, status } = useSession();
   const router = useRouter();
-  const { items, total, clear } = useCart();
+  const { items, remove } = useCart();
+  const [selectedIds, setSelectedIds] = useState<string[] | null>(null);
+
+  // Nhận các sản phẩm đã chọn từ trang Giỏ hàng (checkbox)
+  useEffect(() => {
+  try {
+    const raw =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem("hiimi_cart_selected_v1") // ✅ FIX KEY
+        : null;
+
+    if (raw) {
+      const ids = JSON.parse(raw);
+      if (Array.isArray(ids) && ids.length) {
+        setSelectedIds(ids.map(String));
+      }
+    }
+  } catch {
+    // ignore
+  }
+}, []);
+
+
+  const checkoutItems = useMemo(() => {
+    if (!selectedIds || selectedIds.length === 0) return items;
+    const set = new Set(selectedIds);
+    const filtered = items.filter((it) => set.has(it.productId));
+    return filtered.length ? filtered : items;
+  }, [items, selectedIds]);
+
+  const goodsTotal = useMemo(
+    () => checkoutItems.reduce((s, x) => s + getLineTotal(x.price, x.qty, x.wholesalePrice, x.wholesaleQty), 0),
+    [checkoutItems]
+  );
 
   const [shippingName, setShippingName] = useState("");
   const [shippingPhone, setShippingPhone] = useState("");
@@ -155,7 +189,7 @@ export default function CheckoutPage() {
       setShippingErr(null);
 
       // cần đủ Tỉnh/Huyện mới tính được (ward có thì càng tốt)
-      if (!provinceCode || !districtCode || items.length === 0) {
+      if (!provinceCode || !districtCode || checkoutItems.length === 0) {
         setShippingFee(null);
         return;
       }
@@ -169,7 +203,7 @@ export default function CheckoutPage() {
             receiverProvinceId: Number(provinceCode),
             receiverDistrictId: Number(districtCode),
             receiverWardId: wardCode ? Number(wardCode) : undefined,
-            items: items.map((it) => ({ productId: it.productId, qty: it.qty })),
+            items: checkoutItems.map((it) => ({ productId: it.productId, qty: it.qty })),
           }),
         });
 
@@ -203,7 +237,7 @@ export default function CheckoutPage() {
     return () => {
       cancelled = true;
     };
-  }, [provinceCode, districtCode, wardCode, items]);
+  }, [provinceCode, districtCode, wardCode, checkoutItems]);
 
   // ✅ Redirect login (đây chính là đoạn bạn đang tìm)
   useEffect(() => {
@@ -243,7 +277,6 @@ export default function CheckoutPage() {
     };
   }, [status]);
 
-  const goodsTotal = total;
   const payTotal = goodsTotal + (shippingFee ?? 0);
   const deposit = paymentMethod === "COD" ? roundToThousand(payTotal * 0.3) : payTotal;
   const remain = payTotal - deposit;
@@ -262,7 +295,7 @@ export default function CheckoutPage() {
   async function submit() {
     setErr(null);
 
-    if (items.length === 0) return setErr("Giỏ hàng trống.");
+    if (checkoutItems.length === 0) return setErr("Bạn chưa chọn sản phẩm để thanh toán.");
     if (!shippingName || !shippingPhone) return setErr("Vui lòng nhập đủ thông tin nhận hàng.");
     if (!isValidName(shippingName))
       return setErr("Tên người nhận chỉ được chứa chữ và khoảng trắng (không có số/ký tự lạ).");
@@ -283,7 +316,7 @@ export default function CheckoutPage() {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        items: items.map((x) => ({ productId: x.productId, qty: x.qty })),
+        items: checkoutItems.map((x) => ({ productId: x.productId, qty: x.qty })),
         shippingName,
         shippingPhone,
         shippingAddress: suggestedAddress,
@@ -308,7 +341,11 @@ export default function CheckoutPage() {
       return setErr(j?.message || "Tạo đơn thất bại");
     }
     const j = await res.json();
-    clear();
+    // Xóa các sản phẩm đã đặt khỏi giỏ (không xóa toàn bộ nếu user chỉ thanh toán 1 phần)
+    for (const it of checkoutItems) remove(it.productId);
+    try {
+      if (typeof window !== "undefined") window.localStorage.removeItem("hiimi_checkout_selection_v1");
+    } catch {}
     router.push(`/checkout/deposit/${j.code}`);
   }
 
@@ -355,9 +392,6 @@ export default function CheckoutPage() {
             <div className="text-xs text-gray-500 mt-1">
               Vui lòng chọn theo cấp <b>Tỉnh/TP → Quận/Huyện → Phường/Xã</b> (danh sách 63 tỉnh/thành trước sáp nhập), trước, sau đó nhập{" "}
               <b>Số nhà + Tên đường</b>. Ô <b>"Địa chỉ thêm"</b> bên dưới là tuỳ chọn (không bắt buộc).
-            </div>
-            <div className="text-xs text-amber-600 mt-1">
-              <b>Lưu ý:</b> Danh sách địa chỉ đang dùng dữ liệu <b>trước khi sáp nhập</b> (theo API provinces.open-api.vn).
             </div>
           </div>
 

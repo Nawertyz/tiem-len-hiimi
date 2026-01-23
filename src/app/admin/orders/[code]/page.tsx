@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { formatVND } from "@/lib/money";
+import Image from "next/image";
 
 type Order = {
   code: string;
@@ -20,6 +21,14 @@ type Order = {
   shippingPhone: string;
   shippingAddress: string;
   note?: string | null;
+  items: Array<{
+    id: string;
+    productId: string;
+    nameSnapshot: string;
+    priceSnapshot: number;
+    quantity: number;
+    imageSnapshot: string;
+  }>;
 };
 
 export default function AdminOrderDetail() {
@@ -68,6 +77,22 @@ export default function AdminOrderDetail() {
     load();
   }
 
+  async function cancelOrder() {
+    if (!confirm("Bạn chắc chắn muốn hủy đơn này?")) return;
+    const reason = prompt("Nhập lý do hủy đơn (bắt buộc):");
+    if (!reason || !reason.trim()) return;
+    setMsg(null);
+    const res = await fetch(`/api/admin/orders/${code}/cancel`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ reason: reason.trim() }),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) return setMsg(j?.message || "Lỗi");
+    setMsg("Đã hủy đơn");
+    load();
+  }
+
   if (!order) return <div>Đang tải...</div>;
 
   const isFullTransfer = order.paymentMethod === "BANK_TRANSFER" && order.remainingAmount === 0;
@@ -85,6 +110,13 @@ export default function AdminOrderDetail() {
           <div className="text-sm text-gray-700">{order.shippingAddress}</div>
           {order.note ? <div className="text-sm text-gray-600">Ghi chú: {order.note}</div> : null}
 
+          {order.status === "HUY" && order.cancelReason ? (
+            <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              <div className="font-semibold">Lý do hủy đơn</div>
+              <div className="mt-1 whitespace-pre-line">{order.cancelReason}</div>
+            </div>
+          ) : null}
+
           <div className="pt-4 border-t">
             <div className="font-semibold">{isFullTransfer ? "Giao dịch" : "Cọc"}</div>
             <div className="text-sm text-gray-700">Kênh: {order.depositChannel}</div>
@@ -96,6 +128,14 @@ export default function AdminOrderDetail() {
           <div className="pt-4 border-t flex gap-2 flex-wrap">
             <Button onClick={approve} disabled={!canApprove}>{isFullTransfer ? "Xác nhận đã thanh toán" : "Xác nhận đã cọc"}</Button>
             <Button variant="outline" onClick={reject} disabled={!canReject}>Từ chối</Button>
+            <Button
+              variant="outline"
+              className="border-red-300 text-red-600 hover:bg-red-50"
+              onClick={cancelOrder}
+              disabled={order.status === "HUY"}
+            >
+              Hủy đơn hàng
+            </Button>
           </div>
 
           <div className="pt-4 border-t flex gap-2 flex-wrap">
@@ -119,6 +159,28 @@ export default function AdminOrderDetail() {
           <div className="mt-4 text-sm font-medium">Trạng thái: {order.status}</div>
         </Card>
       </div>
+
+      <Card>
+        <div className="font-semibold mb-3">Sản phẩm</div>
+        <div className="space-y-2">
+          {order.items?.map((it) => (
+            <div key={it.id} className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                {it.imageSnapshot ? (
+                  <div className="relative h-12 w-12 overflow-hidden rounded-lg border bg-white">
+                    <Image src={it.imageSnapshot} alt={it.nameSnapshot} fill sizes="48px" className="object-cover" />
+                  </div>
+                ) : null}
+                <div className="text-sm">
+                  <div className="font-medium">{it.nameSnapshot}</div>
+                  <div className="text-gray-500">x{it.quantity}</div>
+                </div>
+              </div>
+              <div className="text-sm font-medium">{formatVND(it.priceSnapshot * it.quantity)}</div>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }

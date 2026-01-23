@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendAdminOrderPaidEmail } from "@/lib/adminOrderEmail";
+
+
+
+// Email admin dùng template đẹp tại src/lib/adminOrderEmail.ts
 
 export async function PATCH(_req: Request, { params }: { params: { code: string } }) {
   const session = await getServerSession(authOptions);
@@ -44,6 +49,11 @@ export async function PATCH(_req: Request, { params }: { params: { code: string 
         },
       });
     });
+
+    // ✅ Fail-safe: gửi email nền, KHÔNG await để không ảnh hưởng luồng duyệt/đối soát
+    setTimeout(() => {
+      sendAdminOrderPaidEmail(params.code, "MANUAL").catch(() => {});
+    }, 0);
 
     return NextResponse.json({ ok: true });
   } catch (e: any) {

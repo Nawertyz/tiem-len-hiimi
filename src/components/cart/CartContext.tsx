@@ -18,6 +18,7 @@ export type CartItem = {
 type CartCtx = {
   items: CartItem[];
   add: (item: Omit<CartItem, "qty">, qty?: number) => void;
+  addMany: (items: Array<Omit<CartItem, "qty"> & { qty: number }>) => void;
   remove: (productId: string) => void;
   setQty: (productId: string, qty: number) => void;
   clear: () => void;
@@ -54,6 +55,33 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return [...prev, { ...item, qty: Math.max(1, initQty) }];
       });
     };
+
+    const addMany: CartCtx["addMany"] = (incoming) => {
+      if (!Array.isArray(incoming) || incoming.length === 0) return;
+      // Gộp nhiều item 1 lần (dùng cho tính năng "Đặt lại đơn")
+      setItems((prev) => {
+        const map = new Map(prev.map((x) => [x.productId, x] as const));
+        for (const it of incoming) {
+          if (!it?.productId) continue;
+          const found = map.get(it.productId);
+          const maxStock = typeof (it as any).stock === "number" ? (it as any).stock : found?.stock;
+          const nextQty = (found?.qty ?? 0) + (it.qty ?? 0);
+          const clamped = typeof maxStock === "number" ? Math.min(nextQty, maxStock) : nextQty;
+          map.set(it.productId, {
+            productId: it.productId,
+            name: it.name,
+            price: it.price,
+            image: it.image,
+            slug: it.slug,
+            stock: (it as any).stock ?? found?.stock,
+            wholesalePrice: it.wholesalePrice ?? found?.wholesalePrice,
+            wholesaleQty: it.wholesaleQty ?? found?.wholesaleQty,
+            qty: Math.max(1, clamped || 1),
+          });
+        }
+        return Array.from(map.values());
+      });
+    };
     const remove: CartCtx["remove"] = (productId) => setItems((prev) => prev.filter((x) => x.productId !== productId));
     const setQty: CartCtx["setQty"] = (productId, qty) =>
       setItems((prev) =>
@@ -69,7 +97,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const total = items.reduce((s, x) => s + getLineTotal(x.price, x.qty, x.wholesalePrice, x.wholesaleQty), 0);
     const count = items.reduce((s, x) => s + x.qty, 0);
 
-    return { items, add, remove, setQty, clear, total, count };
+    return { items, add, addMany, remove, setQty, clear, total, count };
   }, [items]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;

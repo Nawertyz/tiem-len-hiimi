@@ -8,7 +8,27 @@ export async function GET(_req: Request, { params }: { params: { code: string } 
   // @ts-expect-error role
   if (!session?.user || session.user.role !== "ADMIN") return NextResponse.json({ message: "Forbidden" }, { status: 403 });
 
-  const order = await prisma.order.findUnique({ where: { code: params.code } });
+  const order = await prisma.order.findUnique({
+    where: { code: params.code },
+    include: {
+      items: {
+        select: {
+          id: true,
+          productId: true,
+          nameSnapshot: true,
+          priceSnapshot: true,
+          quantity: true,
+          imageSnapshot: true,
+        },
+      },
+      events: {
+        where: { type: "CANCELED" },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { note: true },
+      },
+    },
+  });
   if (!order) return NextResponse.json({ message: "Not found" }, { status: 404 });
 
   return NextResponse.json({
@@ -25,5 +45,7 @@ export async function GET(_req: Request, { params }: { params: { code: string } 
     shippingPhone: order.shippingPhone,
     shippingAddress: order.shippingAddress,
     note: order.note,
+    items: order.items,
+    cancelReason: order.events?.[0]?.note || null,
   });
 }

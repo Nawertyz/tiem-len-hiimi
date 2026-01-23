@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     ].join("\n");
 
     await transporter.sendMail({
-      from: `"Tiệm len Hiimi" <${user}>`,
+      from: `"Tiệm Len Hiimi" <${user}>`,
       to,
       subject: "Liên hệ mới từ website",
       text,

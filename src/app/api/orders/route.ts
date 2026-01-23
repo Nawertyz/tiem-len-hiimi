@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { roundToThousand } from "@/lib/money";
 import { getViettelPostShippingFee } from "@/lib/viettelpost";
+import { toPublicAbsoluteUrl } from "@/lib/url";
 
 const schema = z.object({
   items: z.array(z.object({ productId: z.string(), qty: z.number().int().min(1) })).min(1),
@@ -170,12 +171,14 @@ export async function POST(req: Request) {
           create: parsed.data.items.map((it) => {
             const p = products.find((x) => x.id === it.productId)!;
             const imgs: string[] = JSON.parse(p.imagesJson || "[]");
+            const img0 = imgs[0] ? toPublicAbsoluteUrl(imgs[0]) || imgs[0] : "";
             return {
               productId: p.id,
               nameSnapshot: p.name,
               priceSnapshot: p.price,
               quantity: it.qty,
-              imageSnapshot: imgs[0],
+              // ✅ Lưu snapshot ưu tiên URL tuyệt đối để email tải được ảnh
+              imageSnapshot: img0,
             };
           }),
         },

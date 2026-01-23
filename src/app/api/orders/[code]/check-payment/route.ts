@@ -4,6 +4,9 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { reconcileOrderTimo } from "@/lib/reconcile";
 
+// ✅ Đối soát + gửi email (nodemailer) cần chạy Node runtime
+export const runtime = "nodejs";
+
 export async function POST(_req: Request, { params }: { params: { code: string } }) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });

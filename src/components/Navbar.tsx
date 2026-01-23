@@ -31,7 +31,7 @@ export function Navbar() {
     <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur">
       <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
         <Link href="/" className="font-bold text-lg">
-          <span className="text-hiimi-600">Tiệm len</span> Hiimi
+          <span className="text-hiimi-600">Tiệm Len</span> Hiimi
         </Link>
 
         <nav className="flex items-center gap-4 text-sm">
@@ -58,9 +58,18 @@ export function Navbar() {
                 <div className="relative">
                   <ShoppingBag className="h-5 w-5" />
                   {count > 0 ? (
-                    <span className="absolute -top-2 -right-2 min-w-[18px] h-[18px] rounded-full bg-hiimi-600 text-white text-[10px] px-1.5 py-0.5 text-center">
-                      {count}
-                    </span>
+                    <span className="
+  absolute -top-2 -right-2
+  min-w-[18px] h-[18px]
+  rounded-full
+  bg-hiimi-600 text-white
+  text-[10px] font-semibold
+  flex items-center justify-center
+  leading-none
+">
+  {count}
+</span>
+
                   ) : null}
                 </div>
               </Link>
@@ -104,6 +113,14 @@ export function Navbar() {
                         Quản lý đơn hàng
                       </Link>
                       {/* Admin chỉnh nội dung website */}
+
+                      <Link 
+                        href="/admin/products"
+                        onClick={() => setOpenMenu(false)}
+                        className="block px-4 py-2 hover:bg-gray-50"
+                        >
+                         Quản lý sản phẩm
+                      </Link>
                       <Link
                         href="/admin/site"
                         onClick={() => setOpenMenu(false)}
