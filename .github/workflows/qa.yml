@@ -1,0 +1,26 @@
+name: Storefront verification
+on:
+  pull_request:
+  push:
+    branches: [qa/cloudflare-readiness]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      DATABASE_URL: file:qa.db
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx --no-install prisma generate
+      - run: npx --no-install prisma migrate deploy
+      - run: npx --no-install tsc --noEmit
+      - run: npm run build
+      - run: npm ci --prefix cloudflare --ignore-scripts
+      - run: node cloudflare/check.mjs
