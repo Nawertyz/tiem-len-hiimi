@@ -18,7 +18,7 @@ export function PasswordInput({ defaultVisible = false, className = "", ...props
       <Input
         {...props}
         type={visible ? "text" : "password"}
-        className={clsx("pr-10", props.className)}
+        className="pr-10"
       />
       <button
         type="button"

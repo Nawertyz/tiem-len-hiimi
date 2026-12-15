@@ -1,4 +1,4 @@
-import { OrderEventType, OrderStatus } from "@prisma/client";
+import type { Order, OrderEvent } from "@prisma/client";
 import type { TimelineStep } from "@/components/orders/OrderTimeline";
 
 function pad(n: number) {
@@ -12,7 +12,7 @@ export function formatVN(dt?: Date | string | null) {
 }
 
 export function buildStepsFromOrder(order: {
-  status: OrderStatus | string;
+  status: Order["status"];
   createdAt: Date | string;
   depositApprovedAt?: Date | string | null;
   makingStartedAt?: Date | string | null;
@@ -57,7 +57,7 @@ export function buildStepsFromOrder(order: {
 }
 
 // Optional: build from events (if you want exact timestamps by event log)
-export function pickEventTime(events: { type: OrderEventType; createdAt: Date | string }[], type: OrderEventType) {
+export function pickEventTime(events: { type: OrderEvent["type"]; createdAt: Date | string }[], type: OrderEvent["type"]) {
   const ev = events.find(e => e.type === type);
   return ev ? formatVN(ev.createdAt) : undefined;
 }

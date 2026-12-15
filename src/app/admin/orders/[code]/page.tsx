@@ -21,6 +21,7 @@ type Order = {
   shippingPhone: string;
   shippingAddress: string;
   note?: string | null;
+  cancelReason?: string | null;
   items: Array<{
     id: string;
     productId: string;
