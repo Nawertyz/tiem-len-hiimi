@@ -1,0 +1,42 @@
+[
+  {
+    "name": "E2E desktop: trang công khai hiển thị, không tràn ngang",
+    "status": "PASS"
+  },
+  {
+    "name": "E2E mobile: trang công khai hiển thị, không tràn ngang",
+    "status": "PASS"
+  },
+  {
+    "name": "E2E-01 Tìm kiếm & lọc sản phẩm",
+    "status": "PASS"
+  },
+  {
+    "name": "E2E-02 Thêm vào giỏ, đăng nhập khách, thanh toán COD, tới trang QR",
+    "status": "PASS"
+  },
+  {
+    "name": "E2E-03 Khách xem \"Đơn của tôi\" và chi tiết đơn",
+    "status": "PASS"
+  },
+  {
+    "name": "E2E-04 Khách không vào được trang admin (API 403)",
+    "status": "PASS"
+  },
+  {
+    "name": "E2E-05 Admin duyệt cọc → làm hàng → giao → hoàn tất",
+    "status": "PASS"
+  },
+  {
+    "name": "E2E-07 Admin thêm sản phẩm qua giao diện, ảnh lớn được thu nhỏ trước khi lưu vào D1",
+    "status": "PASS"
+  },
+  {
+    "name": "E2E-06 Admin trang sản phẩm, báo cáo, nội dung trang",
+    "status": "PASS"
+  },
+  {
+    "name": "A11Y axe-core WCAG 2.1 A/AA: 0 vi phạm trên mọi trang đã quét",
+    "status": "PASS"
+  }
+]
