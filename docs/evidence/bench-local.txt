@@ -1,0 +1,13 @@
+┌─────────┬─────────────────────────────────────┬─────┬──────┬──────┬──────┬────────┐
+│ (index) │ name                                │ n   │ p50  │ p95  │ max  │ errors │
+├─────────┼─────────────────────────────────────┼─────┼──────┼──────┼──────┼────────┤
+│ 0       │ 'GET /api/products'                 │ 200 │ 6.9  │ 11.8 │ 18.4 │ 0      │
+│ 1       │ 'GET /api/products?q=len'           │ 200 │ 6    │ 9.3  │ 13   │ 0      │
+│ 2       │ 'GET /api/products/:slug'           │ 200 │ 6.1  │ 9    │ 11   │ 0      │
+│ 3       │ 'GET /api/site'                     │ 200 │ 6.3  │ 11.3 │ 16.2 │ 0      │
+│ 4       │ 'GET /api/admin/orders (admin)'     │ 200 │ 9.3  │ 16.3 │ 29.5 │ 0      │
+│ 5       │ 'GET /api/admin/reports (admin)'    │ 200 │ 8.7  │ 14.9 │ 26.5 │ 0      │
+│ 6       │ 'GET / (SPA shell, static asset)'   │ 200 │ 4.5  │ 8.9  │ 21.5 │ 0      │
+│ 7       │ 'POST /api/auth/login (PBKDF2 20k)' │ 20  │ 14.3 │ 19.1 │ 19.1 │ 0      │
+└─────────┴─────────────────────────────────────┴─────┴──────┴──────┴──────┴────────┘
+[{"name":"GET /api/products","n":200,"p50":6.9,"p95":11.8,"max":18.4,"errors":0},{"name":"GET /api/products?q=len","n":200,"p50":6,"p95":9.3,"max":13,"errors":0},{"name":"GET /api/products/:slug","n":200,"p50":6.1,"p95":9,"max":11,"errors":0},{"name":"GET /api/site","n":200,"p50":6.3,"p95":11.3,"max":16.2,"errors":0},{"name":"GET /api/admin/orders (admin)","n":200,"p50":9.3,"p95":16.3,"max":29.5,"errors":0},{"name":"GET /api/admin/reports (admin)","n":200,"p50":8.7,"p95":14.9,"max":26.5,"errors":0},{"name":"GET / (SPA shell, static asset)","n":200,"p50":4.5,"p95":8.9,"max":21.5,"errors":0},{"name":"POST /api/auth/login (PBKDF2 20k)","n":20,"p50":14.3,"p95":19.1,"max":19.1,"errors":0}]

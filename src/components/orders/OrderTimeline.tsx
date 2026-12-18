@@ -7,19 +7,19 @@ export type TimelineStep = { key: string; title: string; timeText?: string; subT
 function Circle({ state }: { state: StepState }) {
   if (state === "done") {
     return (
-      <div className="h-11 w-11 rounded-full bg-green-500 grid place-items-center text-white">
+      <div className="h-11 w-11 rounded-full bg-emerald-700 grid place-items-center text-white">
         <Check className="h-6 w-6" />
       </div>
     );
   }
   if (state === "active") {
     return (
-      <div className="h-11 w-11 rounded-full bg-blue-500 grid place-items-center text-white">
+      <div className="h-11 w-11 rounded-full bg-hiimi-600 grid place-items-center text-white">
         <Clock className="h-6 w-6" />
       </div>
     );
   }
-  return <div className="h-11 w-11 rounded-full bg-gray-200" />;
+  return <div className="h-11 w-11 rounded-full bg-stone-200" />;
 }
 
 export function OrderTimeline({ steps }: { steps: TimelineStep[] }) {
@@ -31,7 +31,7 @@ export function OrderTimeline({ steps }: { steps: TimelineStep[] }) {
       <div className="relative">
         {steps.map((s, idx) => {
           const isLast = idx === steps.length - 1;
-          const lineColor = s.state === "done" ? "bg-green-500" : "bg-gray-200";
+          const lineColor = s.state === "done" ? "bg-emerald-700" : "bg-stone-200";
           return (
             <div key={s.key} className="flex gap-4">
               <div className="flex flex-col items-center">
@@ -40,14 +40,14 @@ export function OrderTimeline({ steps }: { steps: TimelineStep[] }) {
               </div>
 
               <div className="pb-10">
-                <div className={clsx("text-lg font-semibold", s.state === "todo" && "text-gray-400")}>{s.title}</div>
+                <div className={clsx("text-lg font-semibold", s.state === "todo" && "text-stone-600")}>{s.title}</div>
                 {s.timeText ? (
-                  <div className={clsx("text-sm mt-1", s.state === "todo" ? "text-gray-300" : "text-gray-500")}>
+                  <div className={clsx("text-sm mt-1", s.state === "todo" ? "text-stone-600" : "text-stone-600")}>
                     {s.timeText}
                   </div>
                 ) : null}
                 {s.subText ? (
-                  <div className={clsx("text-sm mt-1", s.state === "todo" ? "text-gray-300" : "text-gray-500")}>
+                  <div className={clsx("text-sm mt-1", s.state === "todo" ? "text-stone-600" : "text-stone-600")}>
                     {s.subText}
                   </div>
                 ) : null}

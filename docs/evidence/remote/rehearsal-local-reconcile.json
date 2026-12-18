@@ -1,0 +1,115 @@
+{
+  "ok": true,
+  "tables": [
+    {
+      "table": "users",
+      "legacy": 61,
+      "d1": 61,
+      "missing": 0,
+      "extra": 0,
+      "different": 0,
+      "sample": [],
+      "legacySha256": "9edf1b378a29088072d8354313ed2711a132ac86da62044e19cdb2f33f91fe10",
+      "d1Sha256": "9edf1b378a29088072d8354313ed2711a132ac86da62044e19cdb2f33f91fe10",
+      "status": "MATCH"
+    },
+    {
+      "table": "products",
+      "legacy": 40,
+      "d1": 40,
+      "missing": 0,
+      "extra": 0,
+      "different": 0,
+      "sample": [],
+      "legacySha256": "6a9854bb64f99663a8cdb9c5183f603e08b8e7a3fdea61a06e33abd3de80c002",
+      "d1Sha256": "6a9854bb64f99663a8cdb9c5183f603e08b8e7a3fdea61a06e33abd3de80c002",
+      "status": "MATCH"
+    },
+    {
+      "table": "orders",
+      "legacy": 30,
+      "d1": 30,
+      "missing": 0,
+      "extra": 0,
+      "different": 0,
+      "sample": [],
+      "legacySha256": "df94edadd5131a82a140fb16cfe9c132f71e58199a588ba80d14839ab6e5a6b5",
+      "d1Sha256": "df94edadd5131a82a140fb16cfe9c132f71e58199a588ba80d14839ab6e5a6b5",
+      "status": "MATCH"
+    },
+    {
+      "table": "order_items",
+      "legacy": 75,
+      "d1": 75,
+      "missing": 0,
+      "extra": 0,
+      "different": 0,
+      "sample": [],
+      "legacySha256": "97ef97d276a03f11c51ec66a45a061e8b7834f8b1b0649fff80341bdd085ed56",
+      "d1Sha256": "97ef97d276a03f11c51ec66a45a061e8b7834f8b1b0649fff80341bdd085ed56",
+      "status": "MATCH"
+    },
+    {
+      "table": "order_events",
+      "legacy": 48,
+      "d1": 48,
+      "missing": 0,
+      "extra": 0,
+      "different": 0,
+      "sample": [],
+      "legacySha256": "1834b5eaf16dc8a96e27a1c11a2dee128410c463746a586d3fa544bcc31a82b0",
+      "d1Sha256": "1834b5eaf16dc8a96e27a1c11a2dee128410c463746a586d3fa544bcc31a82b0",
+      "status": "MATCH"
+    },
+    {
+      "table": "bank_transactions",
+      "legacy": 16,
+      "d1": 16,
+      "missing": 0,
+      "extra": 0,
+      "different": 0,
+      "sample": [],
+      "legacySha256": "e932a1a5dbbe6cc2c455c90c1bda4168fab7f6150ee651b408f43fbf52bcb25f",
+      "d1Sha256": "e932a1a5dbbe6cc2c455c90c1bda4168fab7f6150ee651b408f43fbf52bcb25f",
+      "status": "MATCH"
+    }
+  ],
+  "totals": [
+    {
+      "name": "orders.total",
+      "legacy": 16029000,
+      "d1": 16029000,
+      "status": "MATCH"
+    },
+    {
+      "name": "orders.deposit_amount",
+      "legacy": 8743000,
+      "d1": 8743000,
+      "status": "MATCH"
+    },
+    {
+      "name": "orders.remaining_amount",
+      "legacy": 7286000,
+      "d1": 7286000,
+      "status": "MATCH"
+    },
+    {
+      "name": "order_items.qty×price",
+      "legacy": 14993000,
+      "d1": 14993000,
+      "status": "MATCH"
+    },
+    {
+      "name": "products.quantity",
+      "legacy": 539,
+      "d1": 539,
+      "status": "MATCH"
+    },
+    {
+      "name": "bank_transactions.amount",
+      "legacy": 4932000,
+      "d1": 4932000,
+      "status": "MATCH"
+    }
+  ]
+}

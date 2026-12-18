@@ -1,7 +1,6 @@
-"use client";
 
 import { Facebook, Instagram, MessageCircle } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 export function Footer() {
@@ -36,12 +35,12 @@ export function Footer() {
           <div className="font-bold text-lg">
             <span className="text-hiimi-600">Tiệm len</span> Hiimi
           </div>
-          <p className="text-sm text-gray-600 mt-2">{heroSubtitle}</p>
+          <p className="text-sm text-stone-600 mt-2">{heroSubtitle}</p>
         </div>
 
         <div className="text-sm">
           <div className="font-semibold">Chính sách</div>
-          <ul className="mt-2 space-y-1 text-gray-600">
+          <ul className="mt-2 space-y-1 text-stone-600">
             <li>
               <Link href="/about#chinh-sach-doi-tra" className="hover:text-hiimi-600">
                 Chính sách đổi trả
@@ -62,7 +61,7 @@ export function Footer() {
 
         <div className="text-sm">
           <div className="font-semibold">Kết nối</div>
-          <ul className="mt-2 space-y-1 text-gray-600">
+          <ul className="mt-2 space-y-1 text-stone-600">
             <li className="flex items-center gap-3">
               <a
                 href={zaloUrl}
@@ -100,7 +99,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="text-xs text-gray-500 text-center pb-6" suppressHydrationWarning>
+      <div className="text-xs text-stone-600 text-center pb-6" suppressHydrationWarning>
         © {year ?? ""} Tiệm len Hiimi
       </div>
     </footer>

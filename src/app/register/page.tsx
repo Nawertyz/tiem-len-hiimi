@@ -1,12 +1,11 @@
-"use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Button } from "@/components/ui/Button";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 
 type Step = "FORM" | "OTP";
 
@@ -149,7 +148,7 @@ export default function RegisterPage() {
     <div className="max-w-md mx-auto">
       <Card>
         <h1 className="text-xl font-bold">Đăng ký</h1>
-        <p className="text-sm text-gray-600 mt-1">Tạo tài khoản để đặt hàng và theo dõi đơn của bạn.</p>
+        <p className="text-sm text-stone-600 mt-1">Tạo tài khoản để đặt hàng và theo dõi đơn của bạn.</p>
 
         {step === "FORM" ? (
           <form onSubmit={requestOtp} className="mt-4 space-y-3">
@@ -175,7 +174,7 @@ export default function RegisterPage() {
           </form>
         ) : (
           <form onSubmit={verify} className="mt-4 space-y-3">
-            <div className="text-sm text-gray-700">
+            <div className="text-sm text-stone-700">
               Mình đã gửi OTP tới <b>{emailNorm}</b>. Vui lòng nhập mã để xác nhận email.
             </div>
             <Input
@@ -221,9 +220,9 @@ export default function RegisterPage() {
           </form>
         )}
 
-        <div className="text-sm text-gray-600 mt-4">
+        <div className="text-sm text-stone-600 mt-4">
           Đã có tài khoản?{" "}
-          <Link className="text-hiimi-700 hover:underline" href="/login">
+          <Link className="text-hiimi-700 underline underline-offset-2 hover:text-hiimi-800" href="/login">
             Đăng nhập
           </Link>
         </div>

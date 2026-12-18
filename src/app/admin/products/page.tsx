@@ -1,38 +1,46 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { Card } from "@/components/ui/Card";
-import Link from "next/link";
+import { Link } from '@/lib/navigation';
+import { useApi } from '@/lib/useApi';
+import { AdminGuard } from '@/components/AdminGuard';
+import { Loading } from '@/components/PageState';
+import { formatVND } from '@/lib/money';
+import type { Product } from '@/lib/types';
 
-export default async function AdminProducts() {
-  const session = await getServerSession(authOptions);
-  // @ts-expect-error role
-  if (!session?.user || session.user.role !== "ADMIN") return <div>Không có quyền.</div>;
-
-  const products = await prisma.product.findMany({ orderBy: { createdAt: "desc" } });
-
+export default function AdminProducts() {
+  const { data, loading } = useApi<Product[]>('/api/admin/products');
   return (
-    <div className="space-y-6">
-      <div className="flex items-end justify-between flex-wrap gap-3">
-        <h1 className="text-2xl font-bold">Sản phẩm</h1>
-        <div className="flex gap-3 items-center">
-          <Link href="/admin/products/new" className="text-sm text-hiimi-700 hover:underline">Thêm sản phẩm +</Link>
-          <Link href="/products" className="text-sm text-hiimi-700 hover:underline">Xem ngoài shop →</Link>
+    <AdminGuard>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h1 className="text-2xl font-semibold text-stone-900">Sản phẩm</h1>
+          <div className="flex items-center gap-4 text-sm">
+            <Link href="/admin/products/new" className="rounded-lg bg-hiimi-600 px-4 py-2 font-medium text-white hover:bg-hiimi-700">Thêm sản phẩm</Link>
+            <Link href="/products" className="font-medium text-hiimi-700 hover:underline">Xem ngoài shop →</Link>
+          </div>
         </div>
+        {loading && !data ? (
+          <Loading />
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-600">
+                <tr><th className="px-4 py-3">Sản phẩm</th><th className="px-4 py-3">Danh mục</th><th className="px-4 py-3 text-right">Giá</th><th className="px-4 py-3 text-right">Tồn</th><th className="px-4 py-3">Trạng thái</th><th className="px-4 py-3" /></tr>
+              </thead>
+              <tbody className="divide-y divide-stone-200">
+                {(data ?? []).map((p) => (
+                  <tr key={p.id}>
+                    <td className="px-4 py-3"><div className="font-medium text-stone-900">{p.name}</div><div className="text-xs text-stone-600">{p.slug}</div></td>
+                    <td className="px-4 py-3 text-stone-700">{p.category}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{formatVND(p.price)}</td>
+                    <td className={'px-4 py-3 text-right tabular-nums ' + (p.quantity <= 5 ? 'font-semibold text-red-700' : '')}>{p.quantity}</td>
+                    <td className="px-4 py-3">{p.isActive ? 'Đang bán' : 'Ẩn'}</td>
+                    <td className="px-4 py-3 text-right"><Link href={`/admin/products/${p.id}`} className="font-medium text-hiimi-700 hover:underline">Sửa</Link></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
-
-      <div className="grid gap-3 md:grid-cols-2">
-        {products.map(p => (
-          <Card key={p.id}>
-            <div className="font-semibold">{p.name}</div>
-            <div className="text-sm text-gray-600 mt-1">{p.category} • {p.price}đ</div>
-            <div className="text-xs text-gray-500 mt-2">Slug: {p.slug}</div>
-            <div className="mt-3">
-              <Link href={`/admin/products/${p.id}`} className="text-sm text-hiimi-700 hover:underline">Chỉnh sửa →</Link>
-            </div>
-          </Card>
-        ))}
-      </div>
-    </div>
+    </AdminGuard>
   );
 }

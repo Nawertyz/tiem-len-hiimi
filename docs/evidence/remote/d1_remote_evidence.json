@@ -1,0 +1,41 @@
+{
+  "executedAt": "2026-12-16T15:30–15:40Z",
+  "channel": "Cloudflare API via the account's Cloudflare connector (wrangler cannot reach api.cloudflare.com from the audit sandbox)",
+  "account": "55f9697516d04652d71dc75765f2bcf0",
+  "database": { "name": "tiem-len", "uuid": "480c8474-1f0b-47eb-a81f-29348c060985", "createdAt": "2026-12-16T15:30:13.085Z" },
+  "schema": {
+    "file": "worker/migrations/0001_initial_schema.sql",
+    "fileSha256": "01e370be47d5ac673f1a5e078d0ec97be71f4238ec0ed6d3d7e87df88c8cb2b5",
+    "payloadSha256_schema_plus_d1_migrations_row": "69eb2a769f3484323dc4d93a82e2f5454d3fbe71a9090e14dae60539fac1687c",
+    "statements": 31,
+    "objectsAfter": "16 tables (incl. d1_migrations, _assert) + 14 indexes",
+    "d1_migrations": ["0001_initial_schema.sql"]
+  },
+  "constraintProbes": {
+    "P1 uppercase email rejected": "CHECK constraint failed: email = lower(trim(email))",
+    "P3 total != items_total + shipping_fee rejected": "CHECK constraint failed: total = items_total + shipping_fee",
+    "P4 unknown order status rejected": "CHECK constraint failed: status IN (...)",
+    "P5 oversell (qty 2, buy 5) rolled back incl. later statements": "CHECK constraint failed: ok = 1; stock stayed 2",
+    "P5b normal decrement": "OK; stock 2 -> 1",
+    "P6 negative stock rejected": "CHECK constraint failed: quantity >= 0",
+    "P7 invalid images_json rejected": "CHECK constraint failed: json_valid(images_json)",
+    "P8 foreign key enforced": "FOREIGN KEY constraint failed",
+    "result": "8/8 PASS, probe rows deleted, 0 rows left"
+  },
+  "migrationRehearsal": {
+    "source": "synthetic legacy Prisma SQLite (make-legacy-fixture.mjs --orders 30): 61 users, 40 products, 30 orders, 75 items, 48 events, 16 bank tx",
+    "importPayloadSha256": "8b255614ad09b24b6f3b42f6cf2aee676dee882dc1063cec862de6fec8e8ced0",
+    "importMs": 603,
+    "rowDigests": {
+      "users":             { "n": 61, "legacy": "9edf1b378a29088072d8354313ed2711a132ac86da62044e19cdb2f33f91fe10", "remote": "9edf1b378a29088072d8354313ed2711a132ac86da62044e19cdb2f33f91fe10", "status": "MATCH" },
+      "products":          { "n": 40, "legacy": "6a9854bb64f99663a8cdb9c5183f603e08b8e7a3fdea61a06e33abd3de80c002", "remote": "6a9854bb64f99663a8cdb9c5183f603e08b8e7a3fdea61a06e33abd3de80c002", "status": "MATCH" },
+      "orders":            { "n": 30, "legacy": "df94edadd5131a82a140fb16cfe9c132f71e58199a588ba80d14839ab6e5a6b5", "remote": "df94edadd5131a82a140fb16cfe9c132f71e58199a588ba80d14839ab6e5a6b5", "status": "MATCH" },
+      "order_items":       { "n": 75, "legacy": "97ef97d276a03f11c51ec66a45a061e8b7834f8b1b0649fff80341bdd085ed56", "remote": "97ef97d276a03f11c51ec66a45a061e8b7834f8b1b0649fff80341bdd085ed56", "status": "MATCH" },
+      "order_events":      { "n": 48, "legacy": "1834b5eaf16dc8a96e27a1c11a2dee128410c463746a586d3fa544bcc31a82b0", "remote": "1834b5eaf16dc8a96e27a1c11a2dee128410c463746a586d3fa544bcc31a82b0", "status": "MATCH" },
+      "bank_transactions": { "n": 16, "legacy": "e932a1a5dbbe6cc2c455c90c1bda4168fab7f6150ee651b408f43fbf52bcb25f", "remote": "e932a1a5dbbe6cc2c455c90c1bda4168fab7f6150ee651b408f43fbf52bcb25f", "status": "MATCH" }
+    },
+    "money": { "orders.total": [16029000, 16029000], "orders.deposit": [8743000, 8743000], "orders.remaining": [7286000, 7286000], "products.quantity": [539, 539], "status": "MATCH" },
+    "cleanup": "all synthetic rows deleted; counts u/p/o/i/e/b/s = 0; d1_migrations kept"
+  },
+  "notDone": "Worker + static assets NOT deployed (upload host blocked from sandbox). No real shop data imported (no production prisma/dev.db was provided)."
+}

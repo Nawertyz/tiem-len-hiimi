@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tiem-len-hiimi",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Public URL is <project>.pages.dev (Pages project forwarding to this Worker through a service binding).
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "../dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "tiem-len", "database_id": "480c8474-1f0b-47eb-a81f-29348c060985", "migrations_dir": "migrations" }
+  ],
+  // Đối soát chuyển khoản Timo mỗi 2 phút cho các đơn còn trong cửa sổ 10 phút.
+  "triggers": { "crons": ["*/2 * * * *"] },
+  "vars": {
+    "APP_URL": "https://tiem-len-hiimi.pages.dev",
+    // Bản demo công khai: không có tài khoản ngân hàng thật, thanh toán chỉ giả lập.
+    "DEMO_MODE": "1",
+    "PASSWORD_ITERATIONS": "20000",
+    "ALLOW_LEGACY_BCRYPT": "1",
+    "OTP_LENGTH": "6",
+    "OTP_EXPIRES_MINUTES": "10",
+    "OTP_MAX_ATTEMPTS": "5",
+    "SHOP_PROVINCE_CODE": "1",
+    "VIETQR_BANK_CODE": "TIMO",
+    "MAIL_FROM_NAME": "Tiệm Len Hiimi",
+    "SMTP_HOST": "smtp.gmail.com",
+    "SMTP_PORT": "587"
+  }
+  // Bí mật (wrangler secret put): SMTP_USER, SMTP_PASS, ADMIN_NOTIFY_EMAIL, CONTACT_EMAIL_TO, APP_URL,
+  // BANK_ACCOUNT_NUMBER, BANK_ACCOUNT_NAME, GMAIL_USER, GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN
+}

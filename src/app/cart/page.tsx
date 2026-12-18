@@ -1,8 +1,7 @@
-"use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/components/Img";
+import { Link } from "@/lib/navigation";
 import { useCart } from "@/components/cart/CartContext";
 import { formatVND } from "@/lib/money";
 import {
@@ -87,7 +86,7 @@ export default function CartPage() {
     setMode("PAY"); // xóa xong quay về PAY cho dễ dùng
   }
 
-  const checkboxClass = "h-6 w-6 cursor-pointer accent-pink-500";
+  const checkboxClass = "h-6 w-6 cursor-pointer accent-hiimi-600";
 
   return (
     <div className="space-y-6">
@@ -95,7 +94,7 @@ export default function CartPage() {
 
       {items.length === 0 ? (
         <Card>
-          <div className="text-gray-600">Giỏ hàng trống.</div>
+          <div className="text-stone-600">Giỏ hàng trống.</div>
           <Link
             href="/products"
             className="text-hiimi-700 hover:underline text-sm mt-2 inline-block"
@@ -119,7 +118,7 @@ export default function CartPage() {
                   Chọn tất cả
                 </label>
 
-                <div className="text-sm text-gray-600">
+                <div className="text-sm text-stone-600">
                   Đã chọn:{" "}
                   <span className="font-semibold">{selectedIds.length}</span> /{" "}
                   {items.length}
@@ -169,6 +168,7 @@ export default function CartPage() {
                       className={checkboxClass}
                       checked={selectedIds.includes(it.productId)}
                       onChange={() => toggleOne(it.productId)}
+                      aria-label={`${mode === "DELETE" ? "Chọn để xóa" : "Chọn để thanh toán"}: ${it.name}`}
                       title={
                         mode === "DELETE" ? "Chọn để xóa" : "Chọn để thanh toán"
                       }
@@ -187,7 +187,7 @@ export default function CartPage() {
                   <div className="flex-1">
                     <div className="font-semibold">{it.name}</div>
 
-                    <div className="text-sm text-gray-600">
+                    <div className="text-sm text-stone-600">
                       Đơn giá: {formatVND(unitPrice)}
                     </div>
 
@@ -197,7 +197,7 @@ export default function CartPage() {
                         Giá sỉ: {formatVND(it.wholesalePrice)} từ{" "}
                         {it.wholesaleQty} sản phẩm trở lên.
                         {it.qty >= it.wholesaleQty ? (
-                          <span className="ml-2 text-emerald-600 text-xs font-semibold">
+                          <span className="ml-2 text-emerald-700 text-xs font-semibold">
                             ✅ Đang áp dụng giá sỉ
                           </span>
                         ) : null}
@@ -208,7 +208,7 @@ export default function CartPage() {
                         {formatVND(it.price - DEFAULT_WHOLESALE_DISCOUNT)} từ{" "}
                         {DEFAULT_WHOLESALE_QTY} sản phẩm trở lên.
                         {it.qty >= DEFAULT_WHOLESALE_QTY ? (
-                          <span className="ml-2 text-emerald-600 text-xs font-semibold">
+                          <span className="ml-2 text-emerald-700 text-xs font-semibold">
                             ✅ Đang áp dụng giá sỉ
                           </span>
                         ) : null}
@@ -218,7 +218,9 @@ export default function CartPage() {
                     {/* ✅ Điều chỉnh số lượng: bấm "-" tới 0 -> XÓA */}
                     <div className="mt-2 flex items-center gap-2">
                       <button
-                        className="rounded-full border px-3 py-1"
+                        type="button"
+                        aria-label={it.qty <= 1 ? `Xoá ${it.name} khỏi giỏ` : `Giảm số lượng ${it.name}`}
+                        className="min-h-[44px] min-w-[44px] rounded-full border border-line px-3 py-1"
                         onClick={() => {
                           const next = it.qty - 1;
                           if (next <= 0) {
@@ -238,8 +240,12 @@ export default function CartPage() {
                         type="number"
                         min={0}
                         value={it.qty}
+                        aria-label={`Số lượng ${it.name}`}
+                        inputMode="numeric"
                         onChange={(e) => {
-                          const v = Number(e.target.value);
+                          // An emptied field is a customer about to type a new number, not a removal.
+                          if (e.target.value.trim() === "") return;
+                          const v = Math.floor(Number(e.target.value));
                           if (Number.isNaN(v)) return;
 
                           if (v <= 0) {
@@ -252,11 +258,13 @@ export default function CartPage() {
 
                           setQty(it.productId, v);
                         }}
-                        className="w-16 rounded border px-2 py-1 text-center text-sm"
+                        className="min-h-[44px] w-16 rounded-lg border border-line px-2 py-1 text-center text-sm"
                       />
 
                       <button
-                        className="rounded-full border px-3 py-1"
+                        type="button"
+                        aria-label={`Tăng số lượng ${it.name}`}
+                        className="min-h-[44px] min-w-[44px] rounded-full border border-line px-3 py-1"
                         onClick={() => setQty(it.productId, it.qty + 1)}
                       >
                         +
@@ -287,16 +295,21 @@ export default function CartPage() {
             {mode === "PAY" ? (
               <>
                 <div className="font-semibold text-lg">Tóm tắt</div>
-                <div className="mt-3 text-sm text-gray-700 space-y-2">
+                <div className="mt-3 text-sm text-stone-700 space-y-2">
                   <div className="flex justify-between">
                     <span>Tổng đã chọn</span>
                     <span className="font-medium">{formatVND(selectedTotal)}</span>
                   </div>
                 </div>
 
+                {/* A styled link (no button nested inside a link). */}
                 <Link
                   href="/checkout"
-                  className="mt-4 block"
+                  aria-disabled={selectedIds.length === 0}
+                  className={
+                    "mt-4 flex min-h-[44px] w-full items-center justify-center rounded-lg px-4 text-sm font-medium text-white " +
+                    (selectedIds.length === 0 ? "pointer-events-none bg-stone-400" : "bg-hiimi-600 hover:bg-hiimi-700")
+                  }
                   onClick={(e) => {
                     if (selectedIds.length === 0) {
                       e.preventDefault();
@@ -305,9 +318,7 @@ export default function CartPage() {
                     goCheckout();
                   }}
                 >
-                  <Button className="w-full" disabled={selectedIds.length === 0}>
-                    Đặt hàng ({selectedIds.length} sản phẩm)
-                  </Button>
+                  Đặt hàng ({selectedIds.length} sản phẩm)
                 </Link>
 
                 {selectedIds.length === 0 ? (
@@ -321,7 +332,7 @@ export default function CartPage() {
                 <div className="font-semibold text-lg text-red-600">
                   Xóa sản phẩm
                 </div>
-                <div className="mt-3 text-sm text-gray-700 space-y-2">
+                <div className="mt-3 text-sm text-stone-700 space-y-2">
                   <div className="flex justify-between">
                     <span>Đã chọn để xóa</span>
                     <span className="font-medium">{selectedIds.length}</span>

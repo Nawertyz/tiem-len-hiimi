@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 :root { color-scheme: light; }
+body { background: #faf6f0; color: #292524; }
+:focus-visible { outline: 2px solid #9a4430; outline-offset: 2px; }
+input, select, textarea { font-size: 16px; }
+@media (min-width: 640px) { input, select, textarea { font-size: 14px; } }
 /* Ẩn mũi tên tăng/giảm mặc định của input number */
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {

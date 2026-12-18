@@ -1,7 +1,6 @@
-"use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -64,18 +63,16 @@ export default function AdminReportsPage() {
       <Card>
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <div className="text-sm text-gray-600 mb-1">Từ ngày</div>
-            <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <Input label="Từ ngày" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           </div>
           <div>
-            <div className="text-sm text-gray-600 mb-1">Đến ngày</div>
-            <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+            <Input label="Đến ngày" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
           <Button onClick={load} disabled={loading}>
             {loading ? "Đang tải..." : "Lọc"}
           </Button>
         </div>
-        <div className="text-xs text-gray-500 mt-2">
+        <div className="text-xs text-stone-600 mt-2">
           Doanh thu chỉ tính theo đơn có trạng thái <b>“Giao hàng”</b>.
         </div>
       </Card>
@@ -86,11 +83,11 @@ export default function AdminReportsPage() {
         <>
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
-              <div className="text-sm text-gray-600">Tổng doanh thu</div>
+              <div className="text-sm text-stone-600">Tổng doanh thu</div>
               <div className="text-2xl font-bold mt-1">{formatVND(data.revenueTotal)}</div>
             </Card>
             <Card>
-              <div className="text-sm text-gray-600">Số đơn (Giao hàng)</div>
+              <div className="text-sm text-stone-600">Số đơn (Giao hàng)</div>
               <div className="text-2xl font-bold mt-1">{data.orderCount}</div>
             </Card>
           </div>
@@ -99,18 +96,18 @@ export default function AdminReportsPage() {
             <div className="font-semibold mb-3">Doanh thu theo ngày</div>
             <div className="grid gap-2">
               {data.series.length === 0 ? (
-                <div className="text-sm text-gray-600">Không có dữ liệu.</div>
+                <div className="text-sm text-stone-600">Không có dữ liệu.</div>
               ) : (
                 data.series.map((s) => (
                   <div key={s.day} className="flex items-center gap-3">
-                    <div className="w-24 text-xs text-gray-600">{s.day}</div>
+                    <div className="w-24 text-xs text-stone-600">{s.day}</div>
                     <div className="flex-1">
-                      <div className="h-3 rounded bg-gray-200 overflow-hidden">
+                      <div className="h-3 rounded bg-stone-200 overflow-hidden">
                         <div className="h-3 bg-hiimi-600" style={{ width: `${Math.round((s.revenue / maxRevenue) * 100)}%` }} />
                       </div>
                     </div>
                     <div className="w-28 text-right text-xs">{formatVND(s.revenue)}</div>
-                    <div className="w-10 text-right text-xs text-gray-600">{s.orders}</div>
+                    <div className="w-10 text-right text-xs text-stone-600">{s.orders}</div>
                   </div>
                 ))
               )}
@@ -122,7 +119,7 @@ export default function AdminReportsPage() {
               <div className="font-semibold mb-3">Top sản phẩm</div>
               <div className="overflow-auto">
                 <table className="w-full text-sm">
-                  <thead className="text-gray-600">
+                  <thead className="text-stone-600">
                     <tr className="border-b">
                       <th className="text-left py-2">Sản phẩm</th>
                       <th className="text-right py-2">Đã bán</th>
@@ -139,7 +136,7 @@ export default function AdminReportsPage() {
                     ))}
                     {data.topProducts.length === 0 ? (
                       <tr>
-                        <td colSpan={3} className="py-3 text-gray-600">
+                        <td colSpan={3} className="py-3 text-stone-600">
                           Không có dữ liệu.
                         </td>
                       </tr>
@@ -154,7 +151,7 @@ export default function AdminReportsPage() {
               <div className="space-y-2 text-sm">
                 {Object.entries(data.statusCounts).map(([k, v]) => (
                   <div key={k} className="flex justify-between">
-                    <span className="text-gray-700">{k}</span>
+                    <span className="text-stone-700">{k}</span>
                     <span className="font-medium">{v}</span>
                   </div>
                 ))}
@@ -164,11 +161,11 @@ export default function AdminReportsPage() {
               <div className="space-y-2 text-sm">
                 {data.lowStock.map((p) => (
                   <div key={p.id} className="flex justify-between">
-                    <span className="text-gray-700">{p.name}</span>
+                    <span className="text-stone-700">{p.name}</span>
                     <span className="font-medium">{p.quantity}</span>
                   </div>
                 ))}
-                {data.lowStock.length === 0 ? <div className="text-gray-600">Không có.</div> : null}
+                {data.lowStock.length === 0 ? <div className="text-stone-600">Không có.</div> : null}
               </div>
             </Card>
           </div>

@@ -1,11 +1,10 @@
-"use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams } from "@/lib/navigation";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { formatVND } from "@/lib/money";
-import Image from "next/image";
+import Image from "@/components/Img";
 
 type Order = {
   code: string;
@@ -21,6 +20,7 @@ type Order = {
   shippingPhone: string;
   shippingAddress: string;
   note?: string | null;
+  cancelReason?: string | null;
   items: Array<{
     id: string;
     productId: string;
@@ -106,9 +106,9 @@ export default function AdminOrderDetail() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2 space-y-2">
           <div className="font-semibold">Thông tin giao hàng</div>
-          <div className="text-sm text-gray-700">{order.shippingName} • {order.shippingPhone}</div>
-          <div className="text-sm text-gray-700">{order.shippingAddress}</div>
-          {order.note ? <div className="text-sm text-gray-600">Ghi chú: {order.note}</div> : null}
+          <div className="text-sm text-stone-700">{order.shippingName} • {order.shippingPhone}</div>
+          <div className="text-sm text-stone-700">{order.shippingAddress}</div>
+          {order.note ? <div className="text-sm text-stone-600">Ghi chú: {order.note}</div> : null}
 
           {order.status === "HUY" && order.cancelReason ? (
             <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -119,10 +119,10 @@ export default function AdminOrderDetail() {
 
           <div className="pt-4 border-t">
             <div className="font-semibold">{isFullTransfer ? "Giao dịch" : "Cọc"}</div>
-            <div className="text-sm text-gray-700">Kênh: {order.depositChannel}</div>
-            <div className="text-sm text-gray-700">{isFullTransfer ? "Số tiền thanh toán" : "Số tiền cọc"}: {formatVND(order.depositAmount)}</div>
-            {order.payerName ? <div className="text-sm text-gray-700">Người chuyển: {order.payerName}</div> : null}
-            <div className="text-sm text-gray-500">Không yêu cầu khách gửi bill (đối soát tự động)</div>
+            <div className="text-sm text-stone-700">Kênh: {order.depositChannel}</div>
+            <div className="text-sm text-stone-700">{isFullTransfer ? "Số tiền thanh toán" : "Số tiền cọc"}: {formatVND(order.depositAmount)}</div>
+            {order.payerName ? <div className="text-sm text-stone-700">Người chuyển: {order.payerName}</div> : null}
+            <div className="text-sm text-stone-600">Không yêu cầu khách gửi bill (đối soát tự động)</div>
           </div>
 
           <div className="pt-4 border-t flex gap-2 flex-wrap">
@@ -149,7 +149,7 @@ export default function AdminOrderDetail() {
 
         <Card className="h-fit">
           <div className="font-semibold">Tóm tắt</div>
-          <div className="mt-3 text-sm text-gray-700 space-y-2">
+          <div className="mt-3 text-sm text-stone-700 space-y-2">
             <div className="flex justify-between"><span>Tổng đơn</span><span className="font-medium">{formatVND(order.total)}</span></div>
             <div className="flex justify-between"><span>{isFullTransfer ? "Giao dịch" : "Cọc 30%"}</span><span className="font-medium">{formatVND(order.depositAmount)}</span></div>
             {order.remainingAmount > 0 ? (
@@ -173,7 +173,7 @@ export default function AdminOrderDetail() {
                 ) : null}
                 <div className="text-sm">
                   <div className="font-medium">{it.nameSnapshot}</div>
-                  <div className="text-gray-500">x{it.quantity}</div>
+                  <div className="text-stone-600">x{it.quantity}</div>
                 </div>
               </div>
               <div className="text-sm font-medium">{formatVND(it.priceSnapshot * it.quantity)}</div>

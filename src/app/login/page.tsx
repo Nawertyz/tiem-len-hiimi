@@ -1,18 +1,19 @@
-"use client";
 
-import { signIn } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { signIn } from "@/lib/session";
+import { safeRedirect } from "@/lib/redirect";
+import { useRouter, useSearchParams } from "@/lib/navigation";
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Button } from "@/components/ui/Button";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 
 export default function LoginPage() {
   const router = useRouter();
   const params = useSearchParams();
-  const callbackUrl = params.get("callbackUrl") || "/";
+  // Only same-site paths are accepted (no open redirect to another domain).
+  const callbackUrl = safeRedirect(params.get("callbackUrl"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -33,7 +34,7 @@ export default function LoginPage() {
     });
     setLoading(false);
 
-    if (res?.error) setErr("Sai email hoặc mật khẩu");
+    if (res?.error) setErr(res.error.includes("quá nhiều") ? res.error : "Sai email hoặc mật khẩu");
     else router.push(callbackUrl);
   }
 
@@ -41,7 +42,7 @@ export default function LoginPage() {
     <div className="max-w-md mx-auto">
       <Card>
         <h1 className="text-xl font-bold">Đăng nhập</h1>
-        <p className="text-sm text-gray-600 mt-1">Đăng nhập để mua hàng và theo dõi đơn.</p>
+        <p className="text-sm text-stone-600 mt-1">Đăng nhập để mua hàng và theo dõi đơn.</p>
 
         <form onSubmit={onSubmit} className="mt-4 space-y-3">
           <Input
@@ -67,14 +68,14 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <div className="flex items-center justify-between text-sm text-gray-600 mt-4">
+        <div className="flex items-center justify-between text-sm text-stone-600 mt-4">
           <span>
             Chưa có tài khoản?{" "}
-            <Link className="text-hiimi-700 hover:underline" href="/register">
+            <Link className="text-hiimi-700 underline underline-offset-2 hover:text-hiimi-800" href="/register">
               Đăng ký
             </Link>
           </span>
-          <Link className="text-hiimi-700 hover:underline" href="/forgot-password">
+          <Link className="text-hiimi-700 underline underline-offset-2 hover:text-hiimi-800" href="/forgot-password">
             Quên mật khẩu?
           </Link>
         </div>

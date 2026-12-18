@@ -1,10 +1,9 @@
-"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 
 const COOLDOWN_MS = 2 * 60 * 1000;
 const LS_KEY = "hiimi_fp_cooldown_until";
@@ -84,7 +83,7 @@ export default function ForgotPasswordPage() {
     <div className="max-w-md mx-auto">
       <Card>
         <h1 className="text-xl font-bold">Quên mật khẩu</h1>
-        <p className="text-sm text-gray-600 mt-1">
+        <p className="text-sm text-stone-600 mt-1">
           Nhập email đã đăng ký, hệ thống sẽ gửi link đặt lại mật khẩu nếu tài khoản tồn tại.
         </p>
 
@@ -107,7 +106,7 @@ export default function ForgotPasswordPage() {
           </Button>
         </form>
 
-        <div className="text-sm text-gray-600 mt-4">
+        <div className="text-sm text-stone-600 mt-4">
           <Link className="text-hiimi-700 hover:underline" href="/login">
             Quay lại đăng nhập
           </Link>

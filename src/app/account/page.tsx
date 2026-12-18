@@ -1,9 +1,8 @@
-"use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { signOut, useSession } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { signOut, useSession } from "@/lib/session";
+import { useRouter, useSearchParams } from "@/lib/navigation";
+import { Link } from "@/lib/navigation";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -283,15 +282,15 @@ export default function AccountPage() {
             <div className="space-y-3">
               <form onSubmit={onSaveProfile} className="space-y-3">
                 <div className="text-sm">
-                  <label className="block text-gray-700 mb-1">Email đã đăng ký</label>
+                  <label className="block text-stone-700 mb-1">Email đã đăng ký</label>
                   <Input value={profile.email} disabled />
-                  <div className="text-xs text-gray-500 mt-1">
+                  <div className="text-xs text-stone-600 mt-1">
                     Bạn có thể đổi email ở phần bên dưới. Sau khi đổi, hệ thống sẽ yêu cầu đăng nhập lại.
                   </div>
                 </div>
 
                 <div className="text-sm">
-                  <label className="block text-gray-700 mb-1">Tên hiển thị</label>
+                  <label className="block text-stone-700 mb-1">Tên hiển thị</label>
                   <Input
                     value={profile.name ?? ""}
                     onChange={(e) => setProfile((p) => (p ? { ...p, name: e.target.value } : p))}
@@ -300,7 +299,7 @@ export default function AccountPage() {
                 </div>
 
                 <div className="text-sm">
-                  <label className="block text-gray-700 mb-1">Số điện thoại</label>
+                  <label className="block text-stone-700 mb-1">Số điện thoại</label>
                   <Input
                     value={profile.phone ?? ""}
                     onChange={(e) => setProfile((p) => (p ? { ...p, phone: e.target.value } : p))}
@@ -308,16 +307,16 @@ export default function AccountPage() {
                 </div>
 
                 <div className="pt-2">
-                  <div className="text-sm font-medium text-gray-800">Địa chỉ mặc định</div>
-                  <div className="text-xs text-gray-500 mt-1">
+                  <div className="text-sm font-medium text-stone-800">Địa chỉ mặc định</div>
+                  <div className="text-xs text-stone-600 mt-1">
                     Chọn theo cấp <b>Tỉnh/TP → Quận/Huyện → Phường/Xã</b>, nhập <b>Số nhà + Tên đường</b>. “Địa chỉ thêm” là tuỳ chọn.
                   </div>
 
                   <div className="grid gap-3 md:grid-cols-3 mt-3">
                     <div>
-                      <div className="text-xs text-gray-600 mb-1">Tỉnh/Thành phố</div>
-                      <select
-                        className="w-full rounded border px-3 py-2 text-sm"
+                      <div className="text-xs text-stone-600 mb-1">Tỉnh/Thành phố</div>
+                      <select aria-label="Chọn Tỉnh/TP"
+                        className="min-h-[44px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                         value={provinceCode}
                         onChange={(e) => onProvinceChange(e.target.value)}
                       >
@@ -331,10 +330,10 @@ export default function AccountPage() {
                     </div>
 
                     <div>
-                      <div className="text-xs text-gray-600 mb-1">Quận/Huyện</div>
-                      <select
+                      <div className="text-xs text-stone-600 mb-1">Quận/Huyện</div>
+                      <select aria-label="Chọn Quận/Huyện"
                         ref={districtSelectRef}
-                        className="w-full rounded border px-3 py-2 text-sm"
+                        className="min-h-[44px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                         value={districtCode}
                         onChange={(e) => onDistrictChange(e.target.value)}
                         disabled={!provinceCode}
@@ -349,10 +348,10 @@ export default function AccountPage() {
                     </div>
 
                     <div>
-                      <div className="text-xs text-gray-600 mb-1">Phường/Xã</div>
-                      <select
+                      <div className="text-xs text-stone-600 mb-1">Phường/Xã</div>
+                      <select aria-label="Chọn Phường/Xã"
                         ref={wardSelectRef}
-                        className="w-full rounded border px-3 py-2 text-sm"
+                        className="min-h-[44px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                         value={wardCode}
                         onChange={(e) => setWardCode(e.target.value)}
                         disabled={!districtCode}
@@ -368,7 +367,7 @@ export default function AccountPage() {
                   </div>
 
                   <div className="mt-3 text-sm">
-                    <label className="block text-gray-700 mb-1">Số nhà + Tên đường</label>
+                    <label className="block text-stone-700 mb-1">Số nhà + Tên đường</label>
                     <Input
                       value={profile.street ?? ""}
                       onChange={(e) => setProfile((p) => (p ? { ...p, street: e.target.value } : p))}
@@ -376,7 +375,7 @@ export default function AccountPage() {
                     />
                   </div>
 
-                  <div className="mt-2 text-xs text-gray-500">
+                  <div className="mt-2 text-xs text-stone-600">
                     Gợi ý:{" "}
                     <span className="font-medium">
                       {[profile.street?.trim(), wardName, districtName, provinceName].filter(Boolean).join(", ") ||
@@ -385,7 +384,7 @@ export default function AccountPage() {
                   </div>
 
                   <div className="mt-3 text-sm">
-                    <label className="block text-gray-700 mb-1">Địa chỉ thêm (tuỳ chọn)</label>
+                    <label className="block text-stone-700 mb-1">Địa chỉ thêm (tuỳ chọn)</label>
                     <Input
                       value={profile.addressNote ?? ""}
                       onChange={(e) => setProfile((p) => (p ? { ...p, addressNote: e.target.value } : p))}
@@ -401,8 +400,8 @@ export default function AccountPage() {
               </form>
 
               <div className="rounded-lg border bg-white p-3">
-                <div className="font-medium text-sm text-gray-800">Đổi email</div>
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="font-medium text-sm text-stone-800">Đổi email</div>
+                <div className="text-xs text-stone-600 mt-1">
                   Email mới phải kết thúc bằng <b>@gmail.com</b>.
                 </div>
                 <form onSubmit={onChangeEmail} className="mt-3 grid gap-2">
@@ -436,7 +435,7 @@ export default function AccountPage() {
           <h2 className="font-semibold text-lg mb-3">Đổi mật khẩu</h2>
           <form onSubmit={onChangePassword} className="space-y-3">
             <div className="text-sm">
-              <label className="block text-gray-700 mb-1">Mật khẩu hiện tại</label>
+              <label className="block text-stone-700 mb-1">Mật khẩu hiện tại</label>
               <Input
                 type="password"
                 value={currentPassword}
@@ -446,12 +445,12 @@ export default function AccountPage() {
             </div>
 
             <div className="text-sm">
-              <label className="block text-gray-700 mb-1">Mật khẩu mới</label>
+              <label className="block text-stone-700 mb-1">Mật khẩu mới</label>
               <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
             </div>
 
             <div className="text-sm">
-              <label className="block text-gray-700 mb-1">Xác nhận mật khẩu mới</label>
+              <label className="block text-stone-700 mb-1">Xác nhận mật khẩu mới</label>
               <Input
                 type="password"
                 value={confirmPassword}
@@ -473,7 +472,7 @@ export default function AccountPage() {
       {view === "orders" && (
         <Card>
           <h2 className="font-semibold text-lg mb-3">Đơn hàng của tôi</h2>
-          <p className="text-sm text-gray-700 mb-3">Xem lịch sử đặt hàng, trạng thái chuẩn bị và vận chuyển.</p>
+          <p className="text-sm text-stone-700 mb-3">Xem lịch sử đặt hàng, trạng thái chuẩn bị và vận chuyển.</p>
           <Link href="/orders" className="text-sm text-hiimi-700 hover:underline">
             Xem danh sách đơn hàng →
           </Link>

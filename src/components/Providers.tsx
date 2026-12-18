@@ -1,9 +1,8 @@
-"use client";
+import type { ReactNode } from 'react';
+import { SessionProvider } from '@/lib/session';
+import { CartProvider } from '@/components/cart/CartContext';
 
-import { SessionProvider } from "next-auth/react";
-import { CartProvider } from "@/components/cart/CartContext";
-
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({ children }: { children: ReactNode }) {
   return (
     <SessionProvider>
       <CartProvider>{children}</CartProvider>

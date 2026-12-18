@@ -1,4 +1,3 @@
-"use client";
 
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
@@ -68,7 +67,8 @@ export function AddToCart({ product }: { product: ProductForCart }) {
       <div className="flex items-center rounded-full border px-3 py-2 gap-2">
         <button
           type="button"
-          className="px-2"
+          className="min-h-[44px] min-w-[44px] px-2"
+          aria-label="Giảm số lượng"
           onClick={() => {
             setErr(null);
             setQty((q) => Math.max(1, q - 1));
@@ -82,12 +82,15 @@ export function AddToCart({ product }: { product: ProductForCart }) {
           min={1}
           value={qty}
           onChange={(e) => handleChange(e.target.value)}
-          className="w-14 text-center text-sm outline-none bg-transparent"
+          aria-label="Số lượng"
+          inputMode="numeric"
+          className="w-14 text-center text-sm bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-hiimi-200"
         />
 
         <button
           type="button"
-          className="px-2"
+          className="min-h-[44px] min-w-[44px] px-2"
+          aria-label="Tăng số lượng"
           onClick={() => {
             if (stock !== undefined && qty >= stock) {
               setErr(`Số lượng vượt tồn kho (còn ${stock}).`);

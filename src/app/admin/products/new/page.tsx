@@ -1,7 +1,7 @@
-"use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { uploadProductImage } from "@/lib/imageUpload";
+import { useRouter } from "@/lib/navigation";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
@@ -37,12 +37,7 @@ export default function AdminProductNew() {
     try {
       const urls: string[] = [];
       for (const file of Array.from(files)) {
-        const fd = new FormData();
-        fd.append("file", file);
-        const res = await fetch("/api/upload?folder=products", { method: "POST", body: fd });
-        const j = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(j?.message || "Upload ảnh thất bại");
-        urls.push(j.url);
+        urls.push(await uploadProductImage(file));
       }
       setImages((prev) => [...prev, ...urls]);
     } catch (e: any) {
@@ -104,28 +99,27 @@ export default function AdminProductNew() {
       <h1 className="text-2xl font-bold">Thêm sản phẩm</h1>
 
       <Card className="space-y-3">
-        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Tên sản phẩm" />
-        <Input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="Slug (ví dụ: gau-bong-teddy)" />
+        <Input value={name} onChange={(e) => setName(e.target.value)} label="Tên sản phẩm *" />
+        <Input value={slug} onChange={(e) => setSlug(e.target.value)} label="Đường dẫn (slug) *" placeholder="gau-bong-teddy" />
 
         <div className="grid gap-3 md:grid-cols-2">
-          <Input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Giá (VND)" />
-          <Input value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="Số lượng tồn" />
+          <Input value={price} onChange={(e) => setPrice(e.target.value)} label="Giá bán lẻ (VND) *" placeholder="189000" inputMode="numeric" />
+          <Input value={quantity} onChange={(e) => setQuantity(e.target.value)} label="Số lượng tồn *" placeholder="20" inputMode="numeric" />
         </div>
 
         {/* ✅ Cân nặng (gram) bắt buộc */}
-        <div className="space-y-1">
-          <label className="text-sm font-medium text-gray-700">Cân nặng (gram) *</label>
-          <Input
+        <Input
+            label="Cân nặng 1 sản phẩm (gram) *"
+            hint="Dùng để tính phí ship ViettelPost."
             type="number"
             min={1}
             value={weightGram}
             onChange={(e) => setWeightGram(e.target.value)}
-            placeholder="Trọng lượng của 1 sản phẩm (Ví dụ: 200g)"
+            placeholder="200"
             required
           />
-        </div>
 
-        <Select value={category} onChange={(e) => setCategory(e.target.value)}>
+        <Select label="Danh mục *" value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="">-- Chọn danh mục --</option>
           {CATEGORIES.map((c) => (
             <option key={c.value} value={c.value}>
@@ -134,16 +128,18 @@ export default function AdminProductNew() {
           ))}
         </Select>
 
-        <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Mô tả" rows={5} />
+        <Textarea value={description} onChange={(e) => setDescription(e.target.value)} label="Mô tả *" rows={5} />
 
         <div className="space-y-2">
-          <div className="text-sm font-medium">Ảnh sản phẩm (bắt buộc)</div>
-          <input type="file" accept="image/*" multiple onChange={(e) => uploadFiles(e.target.files)} />
-          {uploadingImages ? <div className="text-sm text-gray-600">Đang upload ảnh...</div> : null}
+          <label className="block space-y-1">
+            <span className="block text-sm font-medium text-stone-800">Ảnh sản phẩm * (JPG, PNG, WebP — ảnh lớn được tự thu nhỏ)</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => uploadFiles(e.target.files)} className="block w-full text-sm file:mr-3 file:min-h-[44px] file:rounded-lg file:border file:border-line file:bg-white file:px-4" />
+          </label>
+          {uploadingImages ? <div className="text-sm text-stone-600">Đang upload ảnh...</div> : null}
           {images.length ? (
-            <div className="text-xs text-gray-600">Đã chọn: {images.length} ảnh</div>
+            <div className="text-xs text-stone-600">Đã chọn: {images.length} ảnh</div>
           ) : (
-            <div className="text-xs text-gray-500">Chưa có ảnh</div>
+            <div className="text-xs text-stone-600">Chưa có ảnh</div>
           )}
         </div>
 
@@ -151,18 +147,18 @@ export default function AdminProductNew() {
           <Input
             value={wholesalePrice}
             onChange={(e) => setWholesalePrice(e.target.value)}
-            placeholder="Giá sỉ (tuỳ chọn)"
+            label="Giá sỉ (VND, tuỳ chọn)" placeholder="179000" inputMode="numeric"
           />
           <Input
             value={wholesaleQty}
             onChange={(e) => setWholesaleQty(e.target.value)}
-            placeholder="Số lượng áp dụng giá sỉ (tuỳ chọn)"
+            label="Áp dụng giá sỉ từ (sản phẩm, tuỳ chọn)" placeholder="30" inputMode="numeric"
           />
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+        <label className="flex items-center gap-2 text-sm text-stone-700">
           <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
-          Đang bán (isActive)
+          Đang bán (hiển thị cho khách)
         </label>
 
         {err ? <div className="text-sm text-red-600">{err}</div> : null}

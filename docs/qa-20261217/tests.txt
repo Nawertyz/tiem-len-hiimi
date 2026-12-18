@@ -1,0 +1,2 @@
+npm test   Tests  16 passed (16)
+npm run test:api   Tests  47 passed (47)

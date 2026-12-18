@@ -1,8 +1,7 @@
-"use client";
 
 import { useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { useRouter, useSearchParams } from "@/lib/navigation";
+import { Link } from "@/lib/navigation";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PasswordInput } from "@/components/ui/PasswordInput";
@@ -61,7 +60,7 @@ export default function ResetPasswordPage() {
     <div className="max-w-md mx-auto">
       <Card>
         <h1 className="text-xl font-bold">Đặt lại mật khẩu</h1>
-        <p className="text-sm text-gray-600 mt-1">Nhập mật khẩu mới cho tài khoản của bạn.</p>
+        <p className="text-sm text-stone-600 mt-1">Nhập mật khẩu mới cho tài khoản của bạn.</p>
 
         <form onSubmit={onSubmit} className="mt-4 space-y-3">
           <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mật khẩu mới (>= 8 ký tự)" required />
@@ -73,7 +72,7 @@ export default function ResetPasswordPage() {
           </Button>
         </form>
 
-        <div className="text-sm text-gray-600 mt-4">
+        <div className="text-sm text-stone-600 mt-4">
           <Link className="text-hiimi-700 hover:underline" href="/login">
             Quay lại đăng nhập
           </Link>

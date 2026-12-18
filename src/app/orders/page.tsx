@@ -1,79 +1,46 @@
-import Link from "next/link";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { Card } from "@/components/ui/Card";
-import { formatVND } from "@/lib/money";
+import { Link } from '@/lib/navigation';
+import { useSession } from '@/lib/session';
+import { useApi } from '@/lib/useApi';
+import { Card } from '@/components/ui/Card';
+import { Loading, NeedLogin } from '@/components/PageState';
+import { formatVND } from '@/lib/money';
+import { STATUS_LABEL } from '@/lib/types';
+import { StatusBadge } from '@/components/orders/StatusBadge';
 
-const STATUS_LABEL: Record<string, string> = {
-  // COD / Cọc
-  CHO_COC: "Chờ chuyển khoản",
-  CHO_DUYET_COC: "Đang chờ hệ thống xác nhận",
-  DA_COC: "Đã xác nhận cọc",
-
-  // Chuyển khoản 100% / Giao dịch
-  CHO_XAC_NHAN_GIAO_DICH: "Chờ chuyển khoản",
-  CHO_DUYET_GIAO_DICH: "Đang chờ hệ thống xác nhận",
-  DA_XAC_NHAN_GIAO_DICH: "Đã xác nhận giao dịch",
-
-  // Làm hàng / giao hàng
-  DANG_LAM_HANG: "Đang làm hàng",
-  DANG_GIAO: "Đang giao",
-  HOAN_TAT: "Hoàn tất",
-  HUY: "Đã huỷ",
-};
-
-function isOverdue(o: { status: string; createdAt: Date }) {
-  const waiting = ["CHO_COC", "CHO_XAC_NHAN_GIAO_DICH"].includes(o.status);
-  if (!waiting) return false;
-  return o.createdAt.getTime() < Date.now() - 10 * 60 * 1000;
+interface Row {
+  code: string;
+  status: string;
+  total: number;
+  createdAt: string;
+  expired: boolean;
 }
 
-export default async function OrdersPage() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.email) return <div>Vui lòng đăng nhập.</div>;
-
-  const user = await prisma.user.findUnique({ where: { email: session.user.email } });
-  if (!user) return <div>Không tìm thấy tài khoản.</div>;
-
-  const orders = await prisma.order.findMany({
-    where: { userId: user.id },
-    orderBy: { createdAt: "desc" },
-    select: { code: true, status: true, total: true, createdAt: true },
-  });
-
+export default function OrdersPage() {
+  const { status } = useSession();
+  const orders = useApi<Row[]>(status === 'authenticated' ? '/api/orders' : null);
+  if (status === 'loading' || (status === 'authenticated' && orders.loading && !orders.data)) return <Loading />;
+  if (status === 'unauthenticated') return <NeedLogin next="/orders" />;
+  const list = orders.data ?? [];
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Đơn của tôi</h1>
-
-      {orders.length === 0 ? (
-        <Card>
-          <div className="text-gray-600">Chưa có đơn hàng.</div>
-        </Card>
+      <h1 className="text-2xl font-semibold text-stone-900">Đơn của tôi</h1>
+      {list.length === 0 ? (
+        <Card className="text-stone-600">Chưa có đơn hàng.</Card>
       ) : (
-        <div className="space-y-3">
-          {orders.map((o) => (
-            <Card key={o.code} className="flex items-center justify-between gap-4 flex-wrap">
-              <div>
-                <div className="font-semibold">{o.code}</div>
-                <div className="text-sm text-gray-600">
-                  {new Date(o.createdAt).toLocaleString("vi-VN")}
+        <ul className="divide-y divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-white">
+          {list.map((o) => (
+            <li key={o.code}>
+              <Link href={`/orders/${o.code}`} className="grid gap-2 px-4 py-4 hover:bg-stone-50 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6">
+                <div>
+                  <div className="font-semibold tracking-wide text-stone-900">{o.code}</div>
+                  <div className="text-sm text-stone-600">{new Date(o.createdAt).toLocaleString('vi-VN')}</div>
                 </div>
-              </div>
-
-              <div className="text-sm font-medium">{formatVND(o.total)}</div>
-
-              {/* ✅ TÌNH TRẠNG nằm giữa số tiền và chi tiết */}
-              <div className="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-sm font-medium">
-                {isOverdue(o as any) ? "Quá hạn thanh toán" : (STATUS_LABEL[o.status] ?? o.status)}
-              </div>
-
-              <Link className="text-hiimi-700 hover:underline text-sm" href={`/orders/${o.code}`}>
-                Xem chi tiết →
+                <div className="font-medium text-stone-900">{formatVND(o.total)}</div>
+                <StatusBadge status={o.status} label={o.expired ? 'Quá hạn thanh toán' : (STATUS_LABEL[o.status] ?? o.status)} />
               </Link>
-            </Card>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

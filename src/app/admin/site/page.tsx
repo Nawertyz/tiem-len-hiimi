@@ -1,10 +1,11 @@
-"use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { Textarea } from "@/components/ui/Textarea";
+import { useRouter } from "@/lib/navigation";
+import { Link } from "@/lib/navigation";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Input } from "@/components/ui/Input";
 
 type SiteContent = {
@@ -81,7 +82,7 @@ export default function AdminSitePage() {
       <div className="p-6">
         <Card>
           <div className="font-semibold text-red-600">Không thể mở trang</div>
-          <div className="text-sm text-gray-700 mt-2">{err}</div>
+          <div className="text-sm text-stone-700 mt-2">{err}</div>
           <div className="mt-4">
             <Button onClick={() => router.refresh()}>Thử lại</Button>
           </div>
@@ -95,12 +96,10 @@ export default function AdminSitePage() {
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div>
           <div className="text-2xl font-bold">Chỉnh sửa nội dung website</div>
-          <div className="text-sm text-gray-600">Cập nhật Giới thiệu, Liên hệ, sản phẩm nổi bật và xem ngay trên Trang chủ.</div>
+          <div className="text-sm text-stone-600">Cập nhật Giới thiệu, Liên hệ, sản phẩm nổi bật và xem ngay trên Trang chủ.</div>
         </div>
         <div className="flex gap-2">
-          <Link href="/" className="inline-flex">
-            <Button variant="outline">Mở Trang chủ</Button>
-          </Link>
+          <ButtonLink href="/" variant="outline">Mở Trang chủ</ButtonLink>
           <Button onClick={save} disabled={saving}>
             {saving ? "Đang lưu..." : "Lưu"}
           </Button>
@@ -114,18 +113,15 @@ export default function AdminSitePage() {
         <div className="font-semibold mb-3">Trang chủ</div>
         <div className="grid gap-3 md:grid-cols-2">
           <div>
-            <div className="text-sm text-gray-700 mb-1">Tiêu đề</div>
-            <Input value={data?.heroTitle || ""} onChange={(e) => setData((p) => (p ? { ...p, heroTitle: e.target.value } : p))} />
+            <Input label="Tiêu đề" value={data?.heroTitle || ""} onChange={(e) => setData((p) => (p ? { ...p, heroTitle: e.target.value } : p))} />
           </div>
           <div>
-            <div className="text-sm text-gray-700 mb-1">Mô tả</div>
-            <Input value={data?.heroSubtitle || ""} onChange={(e) => setData((p) => (p ? { ...p, heroSubtitle: e.target.value } : p))} />
+            <Input label="Mô tả" value={data?.heroSubtitle || ""} onChange={(e) => setData((p) => (p ? { ...p, heroSubtitle: e.target.value } : p))} />
           </div>
         </div>
 
         <div className="mt-4">
-          <div className="text-sm text-gray-700 mb-1">Sản phẩm nổi bật (nhập danh sách Product ID, cách nhau bằng dấu phẩy)</div>
-          <Input
+          <Input label="Sản phẩm nổi bật (nhập danh sách Product ID, cách nhau bằng dấu phẩy)"
             value={featuredText}
             onChange={(e) => {
               const v = e.target.value;
@@ -133,7 +129,7 @@ export default function AdminSitePage() {
             }}
             placeholder="vd: clt...1, clt...2"
           />
-          <div className="text-xs text-gray-500 mt-1">Nếu để trống, Trang chủ sẽ tự lấy sản phẩm mới nhất.</div>
+          <div className="text-xs text-stone-600 mt-1">Nếu để trống, Trang chủ sẽ tự lấy sản phẩm mới nhất.</div>
         </div>
       </Card>
 
@@ -141,13 +137,12 @@ export default function AdminSitePage() {
         <div className="font-semibold mb-3">Giới thiệu</div>
         <div className="grid gap-3">
           <div>
-            <div className="text-sm text-gray-700 mb-1">Tiêu đề</div>
-            <Input value={data?.aboutTitle || ""} onChange={(e) => setData((p) => (p ? { ...p, aboutTitle: e.target.value } : p))} />
+            <Input label="Tiêu đề" value={data?.aboutTitle || ""} onChange={(e) => setData((p) => (p ? { ...p, aboutTitle: e.target.value } : p))} />
           </div>
           <div>
-            <div className="text-sm text-gray-700 mb-1">Nội dung</div>
-            <textarea
-              className="w-full min-h-[160px] rounded border px-3 py-2 text-sm"
+            <Textarea
+              label="Nội dung"
+              className="min-h-[160px] text-sm"
               value={data?.aboutBody || ""}
               onChange={(e) => setData((p) => (p ? { ...p, aboutBody: e.target.value } : p))}
             />
@@ -159,24 +154,19 @@ export default function AdminSitePage() {
         <div className="font-semibold mb-3">Liên hệ</div>
         <div className="grid gap-3 md:grid-cols-2">
           <div>
-            <div className="text-sm text-gray-700 mb-1">Hotline</div>
-            <Input value={data?.hotline || ""} onChange={(e) => setData((p) => (p ? { ...p, hotline: e.target.value } : p))} />
+            <Input label="Hotline" value={data?.hotline || ""} onChange={(e) => setData((p) => (p ? { ...p, hotline: e.target.value } : p))} />
           </div>
           <div>
-            <div className="text-sm text-gray-700 mb-1">Địa chỉ</div>
-            <Input value={data?.address || ""} onChange={(e) => setData((p) => (p ? { ...p, address: e.target.value } : p))} />
+            <Input label="Địa chỉ" value={data?.address || ""} onChange={(e) => setData((p) => (p ? { ...p, address: e.target.value } : p))} />
           </div>
           <div>
-            <div className="text-sm text-gray-700 mb-1">Facebook URL</div>
-            <Input value={data?.facebookUrl || ""} onChange={(e) => setData((p) => (p ? { ...p, facebookUrl: e.target.value } : p))} />
+            <Input label="Facebook URL" value={data?.facebookUrl || ""} onChange={(e) => setData((p) => (p ? { ...p, facebookUrl: e.target.value } : p))} />
           </div>
           <div>
-            <div className="text-sm text-gray-700 mb-1">Instagram URL</div>
-            <Input value={data?.instagramUrl || ""} onChange={(e) => setData((p) => (p ? { ...p, instagramUrl: e.target.value } : p))} />
+            <Input label="Instagram URL" value={data?.instagramUrl || ""} onChange={(e) => setData((p) => (p ? { ...p, instagramUrl: e.target.value } : p))} />
           </div>
           <div className="md:col-span-2">
-            <div className="text-sm text-gray-700 mb-1">Zalo URL</div>
-            <Input value={data?.zaloUrl || ""} onChange={(e) => setData((p) => (p ? { ...p, zaloUrl: e.target.value } : p))} />
+            <Input label="Zalo URL" value={data?.zaloUrl || ""} onChange={(e) => setData((p) => (p ? { ...p, zaloUrl: e.target.value } : p))} />
           </div>
         </div>
       </Card>

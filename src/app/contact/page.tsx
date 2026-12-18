@@ -1,4 +1,3 @@
-"use client";
 
 import { useEffect, useState } from "react";
 import { Facebook, Instagram, MessageCircle } from "lucide-react";
@@ -43,11 +42,11 @@ export default function ContactPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <div className="font-semibold">Thông tin cửa hàng</div>
-          <div className="mt-3 text-sm text-gray-700 space-y-2">
+          <div className="mt-3 text-sm text-stone-700 space-y-2">
             <div><span className="font-medium">Địa chỉ:</span> {site?.address || "(chưa cấu hình)"}</div>
             <div><span className="font-medium">Số điện thoại:</span> {site?.hotline || "(chưa cấu hình)"}</div>
             <div><span className="font-medium">Giờ làm việc:</span> 09:00 – 21:00</div>
-            <div className="pt-2 text-gray-600">
+            <div className="pt-2 text-stone-600">
               Kết nối:
               <div className="mt-1 flex flex-wrap gap-3 text-hiimi-700">
                 <a
@@ -91,7 +90,7 @@ export default function ContactPage() {
             <button className="rounded-full bg-hiimi-600 text-white px-4 py-2 text-sm hover:bg-hiimi-700" type="submit">
               Gửi
             </button>
-            {status && <div className="text-xs text-gray-500 mt-2">{status}</div>}
+            {status && <div className="text-xs text-stone-600 mt-2">{status}</div>}
           </form>
         </Card>
       </div>

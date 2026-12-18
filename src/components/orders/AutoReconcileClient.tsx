@@ -1,7 +1,6 @@
-"use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 
 /**
  * Tự gọi API check-payment để kích hoạt đối soát Gmail.
@@ -58,5 +57,5 @@ export function AutoReconcileClient({
 
   if (!enabled) return null;
 
-  return hint ? <div className="text-xs text-gray-500 mt-2">{hint}</div> : null;
+  return hint ? <div className="text-xs text-stone-600 mt-2">{hint}</div> : null;
 }

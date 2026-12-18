@@ -1,0 +1,32 @@
+{
+  "name": "tiem-len-hiimi-api",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tiệm Len Hiimi – API trên Cloudflare Workers + D1 (thay Next.js API routes + Prisma)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply tiem-len --local",
+    "db:migrate:remote": "wrangler d1 migrations apply tiem-len --remote",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "hono": "^5.0.3",
+    "worker-mailer": "^1.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.12.0",
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@vitest/coverage-istanbul": "^4.1.12",
+    "axe-core": "^4.10.3",
+    "playwright-core": "^1.57.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.174.0"
+  }
+}

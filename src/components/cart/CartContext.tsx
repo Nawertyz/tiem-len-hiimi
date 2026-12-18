@@ -1,4 +1,3 @@
-"use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { getLineTotal } from "@/lib/pricing";
@@ -29,17 +28,38 @@ type CartCtx = {
 const Ctx = createContext<CartCtx | null>(null);
 const KEY = "hiimi_cart_v1";
 
+/** Reads the saved cart; corrupt or tampered data yields an empty cart instead of crashing the app. */
+export function readStoredCart(): CartItem[] {
+  try {
+    const raw = typeof window !== "undefined" ? window.localStorage.getItem(KEY) : null;
+    const data: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(data)) return [];
+    return data
+      .filter((x): x is CartItem => !!x && typeof x === "object" && typeof (x as CartItem).productId === "string")
+      .map((x) => ({ ...x, qty: Math.max(1, Math.floor(Number(x.qty) || 1)), price: Number(x.price) || 0 }));
+  } catch {
+    return [];
+  }
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const raw = typeof window !== "undefined" ? window.localStorage.getItem(KEY) : null;
-    if (raw) setItems(JSON.parse(raw));
+    setItems(readStoredCart());
+    setLoaded(true);
   }, []);
 
   useEffect(() => {
-    if (typeof window !== "undefined") window.localStorage.setItem(KEY, JSON.stringify(items));
-  }, [items]);
+    // Do not overwrite the stored cart with the empty initial state before it has been read.
+    if (!loaded) return;
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(items));
+    } catch {
+      /* storage full or disabled: the cart still works for this visit */
+    }
+  }, [items, loaded]);
 
   const api: CartCtx = useMemo(() => {
     const add: CartCtx["add"] = (item, qty = 1) => {

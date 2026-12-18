@@ -1,7 +1,7 @@
-"use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter } from "@/lib/navigation";
+import { useApi } from "@/lib/useApi";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { formatVND } from "@/lib/money";
@@ -196,19 +196,22 @@ export default function DepositPage() {
 
   const transferNote = useMemo(() => order?.code ?? "", [order?.code]);
 
-  const bankCode = process.env.NEXT_PUBLIC_VIETQR_BANK_CODE || "TIMO";
-  const bankAcc = process.env.NEXT_PUBLIC_BANK_ACCOUNT_NUMBER || "";
-  const bankName = process.env.NEXT_PUBLIC_BANK_ACCOUNT_NAME || "";
+  // Payment details come from the Worker configuration (/api/config) instead of build-time variables.
+  const payConfig = useApi<{ demo?: boolean; bankCode: string; bankAccountNumber: string; bankAccountName: string }>("/api/config").data;
+  const bankCode = payConfig?.bankCode || "TIMO";
+  const bankAcc = payConfig?.bankAccountNumber || "";
+  const bankName = payConfig?.bankAccountName || "";
+  const isDemo = payConfig?.demo === true;
 
   const vietqrImageUrl = useMemo(() => {
-    if (!order || !bankAcc) return "";
+    if (!order || !bankAcc || isDemo) return "";
     const base = `https://img.vietqr.io/image/${bankCode}-${bankAcc}-compact2.png`;
     const p = new URLSearchParams({
       amount: String(order.depositAmount),
       addInfo: transferNote,
     });
     return `${base}?${p.toString()}`;
-  }, [order, bankAcc, bankCode, transferNote]);
+  }, [order, bankAcc, bankCode, transferNote, isDemo]);
 
   function copy(text: string) {
     navigator.clipboard.writeText(text);
@@ -229,7 +232,7 @@ export default function DepositPage() {
       <div className="p-6">
         <Card>
           <div className="text-red-600 font-semibold">Không thể mở trang thanh toán</div>
-          <div className="text-sm text-gray-700 mt-2">{pageError}</div>
+          <div className="text-sm text-stone-700 mt-2">{pageError}</div>
           <div className="mt-4 flex gap-2">
             <Button
               onClick={async () => {
@@ -252,11 +255,11 @@ export default function DepositPage() {
     <div className="space-y-6">
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <div className="text-sm text-gray-500">Mã đơn hàng</div>
+          <div className="text-sm text-stone-600">Mã đơn hàng</div>
           <div className="text-3xl font-extrabold tracking-wider">{order!.code}</div>
         </div>
 
-        <span className="px-4 py-2 rounded-full bg-blue-100 text-blue-700 text-sm font-medium">
+        <span className="px-4 py-2 rounded-full bg-amber-50 text-amber-900 ring-1 ring-inset ring-amber-200 text-sm font-medium">
           {statusLabel(order!, isExpired)}
         </span>
       </div>
@@ -266,7 +269,7 @@ export default function DepositPage() {
           <div>
             <div className="font-semibold">Tóm tắt thanh toán</div>
 
-            <div className="mt-2 text-sm text-gray-700 space-y-2">
+            <div className="mt-2 text-sm text-stone-700 space-y-2">
               <div className="flex justify-between">
                 <span>Tiền hàng</span>
                 <span className="font-medium">{formatVND(order!.itemsTotal)}</span>
@@ -295,7 +298,7 @@ export default function DepositPage() {
 
             {!isExpired ? (
               <>
-                <div className="mt-4 text-sm text-gray-600">
+                <div className="mt-4 text-sm text-stone-600">
                   Nội dung chuyển khoản: <span className="font-semibold">{transferNote}</span>
                 </div>
 
@@ -308,7 +311,7 @@ export default function DepositPage() {
                   </Button>
                 </div>
 
-                <div className="mt-3 text-xs text-gray-500">
+                <div className="mt-3 text-xs text-stone-600">
                   * Chuyển khoản đúng <b>số tiền</b> và <b>nội dung</b> để hệ thống/ shop đối chiếu. Trang sẽ tự cập nhật
                   trạng thái.
                 </div>
@@ -326,11 +329,11 @@ export default function DepositPage() {
           </div>
 
           <div>
-            <div className="rounded-2xl border p-6 relative">
+            <div className="rounded-2xl border p-6">
               {typeof remainingSec === "number" && remainingSec > 0 ? (
-                <div className="absolute top-4 right-4 rounded-xl border bg-white px-3 py-2 shadow">
-                  <div className="text-xs font-semibold text-black">Thời gian</div>
-                  <div className="text-xl font-extrabold text-red-600 leading-none">
+                <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2" role="timer" aria-live="off">
+                  <div className="text-sm text-amber-900">Thời gian giữ đơn còn lại</div>
+                  <div className="text-xl font-bold tabular-nums text-amber-900">
                     {mm}:{ss}
                   </div>
                 </div>
@@ -346,6 +349,12 @@ export default function DepositPage() {
                 </div>
               ) : (
                 <>
+                  {isDemo ? (
+                    <div role="note" className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                      <div className="font-semibold">DEMO – Thanh toán giả lập</div>
+                      <div>Đây là bản trình diễn. Không chuyển tiền thật; quản trị viên có thể duyệt cọc thủ công để thử quy trình.</div>
+                    </div>
+                  ) : null}
                   <div className="text-sm font-semibold mb-4 text-center">Quét QR để thanh toán</div>
 
                   <div className="flex justify-center">
@@ -358,24 +367,26 @@ export default function DepositPage() {
                         onError={() => setMsg("Không tải được QR (bị chặn mạng/link). Hãy thử đổi mạng hoặc tắt AdBlock.")}
                       />
                     ) : (
-                      <div className="text-sm text-red-500">Không tạo được mã QR. Vui lòng chuyển khoản thủ công.</div>
+                      isDemo ? (
+                        <div className="text-sm text-stone-700">Bản demo không tạo mã QR ngân hàng.</div>
+                      ) : <div className="text-sm text-red-700">Chưa tạo được mã QR. Vui lòng chuyển khoản thủ công theo thông tin bên dưới hoặc liên hệ shop.</div>
                     )}
                   </div>
                 </>
               )}
 
               {!isExpired ? (
-                <div className="mt-4 text-sm text-gray-700 space-y-1 text-center">
+                <div className="mt-4 text-sm text-stone-700 space-y-1 text-center">
                   <div>
                     <span className="font-medium">Ngân hàng:</span> {bankCode}
                   </div>
                   <div>
-                    <span className="font-medium">Số TK:</span> {bankAcc || "(chưa cấu hình env)"}
+                    <span className="font-medium">Số TK:</span> {isDemo ? "DEMO – không chuyển tiền thật" : bankAcc || "Shop chưa cấu hình — vui lòng liên hệ shop"}
                   </div>
                   <div>
-                    <span className="font-medium">Chủ TK:</span> {bankName || "(chưa cấu hình env)"}
+                    <span className="font-medium">Chủ TK:</span> {isDemo ? "TIỆM LEN HIIMI DEMO" : bankName || "—"}
                   </div>
-                  <div className="text-xs text-gray-500 mt-2">
+                  <div className="text-xs text-stone-600 mt-2">
                     * Quét QR bằng app ngân hàng hoặc MoMo (chuyển khoản tới ngân hàng) để tự điền số tiền &amp; nội dung
                     (tuỳ app).
                   </div>

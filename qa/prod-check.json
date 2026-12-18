@@ -1,0 +1,6 @@
+{ "url": "https://tiem-len-hiimi.pages.dev",
+  "pages": [ { "name": "home", "path": "/" }, { "name": "products", "path": "/products", "expect": "Búp bê len mini" },
+             { "name": "product-detail", "path": "/products/bup-be-len-mini", "expect": "219" }, { "name": "cart", "path": "/cart" }, { "name": "login", "path": "/login" } ],
+  "login": { "path": "/login", "user": "input[type=email]", "pass": "input[type=password]", "submit": "button[type=submit]",
+    "username": "admin@hiimi.demo", "passwordEnv": "DEMO_PASSWORD",
+    "after": [ { "name": "admin", "path": "/admin" }, { "name": "admin-orders", "path": "/admin/orders" }, { "name": "admin-products", "path": "/admin/products" }, { "name": "admin-reports", "path": "/admin/reports" } ] } }

@@ -1,6 +1,5 @@
-"use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/lib/navigation";
 import { Button } from "@/components/ui/Button";
 import { useCart } from "@/components/cart/CartContext";
 import { useState } from "react";

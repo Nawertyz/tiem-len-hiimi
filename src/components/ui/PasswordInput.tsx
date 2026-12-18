@@ -1,4 +1,3 @@
-"use client";
 
 import { useState } from "react";
 import type React from "react";
@@ -18,11 +17,11 @@ export function PasswordInput({ defaultVisible = false, className = "", ...props
       <Input
         {...props}
         type={visible ? "text" : "password"}
-        className={clsx("pr-10", props.className)}
+        className="pr-10"
       />
       <button
         type="button"
-        className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100"
+        className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-stone-100"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
       >

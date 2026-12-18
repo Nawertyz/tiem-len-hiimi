@@ -1,8 +1,7 @@
-"use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useSession } from "@/lib/session";
+import { useRouter } from "@/lib/navigation";
 import { useCart } from "@/components/cart/CartContext";
 import { getLineTotal } from "@/lib/pricing";
 import { Card } from "@/components/ui/Card";
@@ -102,6 +101,11 @@ export default function CheckoutPage() {
       .catch(() => setProvinces([]));
   }, []);
 
+  // Current field values for the async prefill below: the effect's closure only sees the first render, so
+  // checking `!shippingName` there overwrote whatever the customer typed while the profile was loading.
+  const typed = useRef({ shippingName, shippingPhone, provinceCode, street, extraAddress });
+  typed.current = { shippingName, shippingPhone, provinceCode, street, extraAddress };
+
   // Load profile để prefill (name/phone/address đã lưu)
   useEffect(() => {
     let cancelled = false;
@@ -117,15 +121,18 @@ export default function CheckoutPage() {
         if (!u) return;
 
         // chỉ set nếu field đang trống (để không ghi đè khi user đã gõ)
-        if (!shippingName) setShippingName(u.name ?? "");
-        if (!shippingPhone) setShippingPhone(u.phone ?? "");
+        const now = typed.current;
+        if (!now.shippingName) setShippingName(u.name ?? "");
+        if (!now.shippingPhone) setShippingPhone(u.phone ?? "");
 
-        // prefill địa chỉ theo cấp
-        if (!provinceCode && u.provinceId != null) setProvinceCode(String(u.provinceId));
-        if (!districtCode && u.districtId != null) setDistrictCode(String(u.districtId));
-        if (!wardCode && u.wardId != null) setWardCode(String(u.wardId));
-        if (!street && u.street) setStreet(String(u.street));
-        if (!extraAddress && u.addressNote) setExtraAddress(String(u.addressNote));
+        // prefill địa chỉ theo cấp — chỉ khi khách chưa tự chọn tỉnh (tránh ghép quận của tỉnh khác)
+        if (!now.provinceCode && u.provinceId != null) {
+          setProvinceCode(String(u.provinceId));
+          if (u.districtId != null) setDistrictCode(String(u.districtId));
+          if (u.wardId != null) setWardCode(String(u.wardId));
+        }
+        if (!now.street && u.street) setStreet(String(u.street));
+        if (!now.extraAddress && u.addressNote) setExtraAddress(String(u.addressNote));
 
         setPrefilled(true);
       } catch {
@@ -355,31 +362,33 @@ export default function CheckoutPage() {
     <div className="grid gap-4 lg:grid-cols-3">
       <Card className="lg:col-span-2">
         <h1 className="text-2xl font-bold">Checkout</h1>
-        <p className="text-sm text-gray-600 mt-1">Chọn hình thức thanh toán: chuyển khoản 100% hoặc cọc 30% (COD).</p>
+        <p className="text-sm text-stone-600 mt-1">Chọn hình thức thanh toán: chuyển khoản 100% hoặc cọc 30% (COD).</p>
 
         <div className="mt-4">
-          <div className="text-sm font-medium text-gray-800">Hình thức thanh toán</div>
+          <div className="text-sm font-medium text-stone-800">Hình thức thanh toán</div>
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
-              className={`rounded-full border px-4 py-1.5 text-sm ${
+              className={`min-h-[44px] rounded-full border px-4 py-1.5 text-sm ${
                 paymentMethod === "BANK_TRANSFER" ? "bg-hiimi-600 text-white border-hiimi-600" : "bg-white"
               }`}
+              aria-pressed={paymentMethod === "BANK_TRANSFER"}
               onClick={() => setPaymentMethod("BANK_TRANSFER")}
             >
               Chuyển khoản (100%)
             </button>
             <button
               type="button"
-              className={`rounded-full border px-4 py-1.5 text-sm ${
+              className={`min-h-[44px] rounded-full border px-4 py-1.5 text-sm ${
                 paymentMethod === "COD" ? "bg-hiimi-600 text-white border-hiimi-600" : "bg-white"
               }`}
+              aria-pressed={paymentMethod === "COD"}
               onClick={() => setPaymentMethod("COD")}
             >
               COD (cọc 30%)
             </button>
           </div>
-          <div className="mt-1 text-xs text-gray-500">
+          <div className="mt-1 text-xs text-stone-600">
             {paymentMethod === "BANK_TRANSFER"
               ? "Bạn sẽ chuyển khoản trước 100% giá trị đơn qua VietQR."
               : "Bạn cọc 30% qua chuyển khoản, phần còn lại thanh toán COD khi nhận hàng."}
@@ -387,21 +396,21 @@ export default function CheckoutPage() {
         </div>
 
         <div className="mt-6 grid gap-3">
-          <div className="text-sm text-gray-700">
+          <div className="text-sm text-stone-700">
             <div className="font-medium">Địa chỉ nhận hàng</div>
-            <div className="text-xs text-gray-500 mt-1">
+            <div className="text-xs text-stone-600 mt-1">
               Vui lòng chọn theo cấp <b>Tỉnh/TP → Quận/Huyện → Phường/Xã</b> (danh sách 63 tỉnh/thành trước sáp nhập), trước, sau đó nhập{" "}
               <b>Số nhà + Tên đường</b>. Ô <b>"Địa chỉ thêm"</b> bên dưới là tuỳ chọn (không bắt buộc).
             </div>
           </div>
 
-          <Input value={shippingName} onChange={(e) => setShippingName(e.target.value)} placeholder="Họ tên người nhận (chỉ chữ)" />
-          <Input value={shippingPhone} onChange={(e) => setShippingPhone(e.target.value)} placeholder="Số điện thoại (10 số, bắt đầu 0)" />
+          <Input value={shippingName} onChange={(e) => setShippingName(e.target.value)} label="Họ tên người nhận *" hint="Chỉ gồm chữ cái và khoảng trắng." autoComplete="name" />
+          <Input value={shippingPhone} onChange={(e) => setShippingPhone(e.target.value)} label="Số điện thoại *" hint="10 số, bắt đầu bằng 0." inputMode="tel" autoComplete="tel" />
 
           <div className="grid gap-3 md:grid-cols-3">
             <div>
-              <div className="text-xs text-gray-600 mb-1">Tỉnh/Thành phố</div>
-              <select className="w-full rounded border px-3 py-2 text-sm" value={provinceCode} onChange={(e) => onProvinceChange(e.target.value)}>
+              <div className="text-xs text-stone-600 mb-1">Tỉnh/Thành phố</div>
+              <select aria-label="Chọn Tỉnh/TP" className="min-h-[44px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm" value={provinceCode} onChange={(e) => onProvinceChange(e.target.value)}>
                 <option value="">-- Chọn Tỉnh/TP --</option>
                 {provinces.map((p) => (
                   <option key={p.code} value={p.code}>
@@ -412,9 +421,9 @@ export default function CheckoutPage() {
             </div>
 
             <div>
-              <div className="text-xs text-gray-600 mb-1">Quận/Huyện</div>
-              <select
-                className="w-full rounded border px-3 py-2 text-sm"
+              <div className="text-xs text-stone-600 mb-1">Quận/Huyện</div>
+              <select aria-label="Chọn Quận/Huyện"
+                className="min-h-[44px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                 ref={districtSelectRef}
                 value={districtCode}
                 onChange={(e) => onDistrictChange(e.target.value)}
@@ -430,9 +439,9 @@ export default function CheckoutPage() {
             </div>
 
             <div>
-              <div className="text-xs text-gray-600 mb-1">Phường/Xã</div>
-              <select
-                className="w-full rounded border px-3 py-2 text-sm"
+              <div className="text-xs text-stone-600 mb-1">Phường/Xã</div>
+              <select aria-label="Chọn Phường/Xã"
+                className="min-h-[44px] w-full rounded-lg border border-line bg-white px-3 py-2 text-sm"
                 ref={wardSelectRef}
                 value={wardCode}
                 onChange={(e) => setWardCode(e.target.value)}
@@ -448,14 +457,14 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <Input value={street} onChange={(e) => setStreet(e.target.value)} placeholder="Số nhà + Tên đường (vd: 12 Nguyễn Trãi)" />
+          <Input value={street} onChange={(e) => setStreet(e.target.value)} label="Số nhà + tên đường *" placeholder="12 Nguyễn Trãi" autoComplete="address-line1" />
 
-          <div className="text-xs text-gray-500">
+          <div className="text-xs text-stone-600">
             Gợi ý: <span className="font-medium">{suggestedAddress || "(chưa đủ thông tin)"}</span>
           </div>
 
-          <Input value={extraAddress} onChange={(e) => setExtraAddress(e.target.value)} placeholder="Địa chỉ thêm (tuỳ chọn, có thể bỏ trống)" />
-          <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ghi chú (tuỳ chọn)" rows={3} />
+          <Input value={extraAddress} onChange={(e) => setExtraAddress(e.target.value)} label="Địa chỉ thêm (tuỳ chọn)" placeholder="Toà nhà, tầng, ghi chú cho shipper" autoComplete="address-line2" />
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} label="Ghi chú cho shop (tuỳ chọn)" rows={3} />
         </div>
 
         {err ? <div className="text-sm text-red-600 mt-3">{err}</div> : null}
@@ -467,7 +476,7 @@ export default function CheckoutPage() {
           </Button>
 
           {!canCreateOrder ? (
-            <div className="text-xs text-gray-500 mt-2">
+            <div className="text-xs text-stone-600 mt-2">
               {shippingLoading
                 ? "Đang tính phí ship..."
                 : shippingFee === null
@@ -480,7 +489,7 @@ export default function CheckoutPage() {
 
       <Card className="h-fit">
         <div className="font-semibold text-lg">Thanh toán</div>
-        <div className="mt-3 text-sm text-gray-700 space-y-2">
+        <div className="mt-3 text-sm text-stone-700 space-y-2">
           <div className="flex justify-between">
             <span>Tiền hàng</span>
             <span className="font-medium">{formatVND(goodsTotal)}</span>
@@ -511,7 +520,7 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        <div className="text-xs text-gray-500 mt-3">
+        <div className="text-xs text-stone-600 mt-3">
           {paymentMethod === "BANK_TRANSFER"
             ? "Bạn sẽ thanh toán đủ 100% giá trị đơn bằng chuyển khoản VietQR."
             : "Bạn sẽ chuyển khoản cọc 30%, phần còn lại thanh toán COD khi nhận hàng."}

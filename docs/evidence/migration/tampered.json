@@ -1,0 +1,121 @@
+{
+  "ok": false,
+  "tables": [
+    {
+      "table": "users",
+      "legacy": 61,
+      "d1": 61,
+      "missing": 0,
+      "extra": 0,
+      "different": 0,
+      "sample": [],
+      "legacySha256": "314b4f94d333454f87d4396d7267d87a9263b062d67c4e2270ce9fb132121257",
+      "d1Sha256": "314b4f94d333454f87d4396d7267d87a9263b062d67c4e2270ce9fb132121257",
+      "status": "MATCH"
+    },
+    {
+      "table": "products",
+      "legacy": 40,
+      "d1": 40,
+      "missing": 0,
+      "extra": 0,
+      "different": 0,
+      "sample": [],
+      "legacySha256": "6a9854bb64f99663a8cdb9c5183f603e08b8e7a3fdea61a06e33abd3de80c002",
+      "d1Sha256": "6a9854bb64f99663a8cdb9c5183f603e08b8e7a3fdea61a06e33abd3de80c002",
+      "status": "MATCH"
+    },
+    {
+      "table": "orders",
+      "legacy": 400,
+      "d1": 400,
+      "missing": 0,
+      "extra": 0,
+      "different": 1,
+      "sample": [
+        {
+          "id": "co000007legacy",
+          "legacy": "[\"co000007legacy\",\"HIIMI1007\",\"DANG_GIAO\",\"cu000008legacy\",624000,43000,667000,200000,467000,\"COD\",\"TIMO\",\"Nguyễn Thị Hoa\",\"0912345678\",\"7 Láng, Phường Láng, Quận Đống Đa, Thành phố Hà Nội\",null,\"NGUYEN THI HOA\",null,null,\"2026-01-29T01:00:00.000Z\",\"2026-01-29T01:00:00.000Z\",\"2026-01-29T05:00:00.000Z\",\"2026-01-30T06:00:00.000Z\",null,\"2026-01-29T00:00:00.000Z\",\"2026-02-01T09:00:00.000Z\"]",
+          "d1": "[\"co000007legacy\",\"HIIMI1007\",\"DANG_GIAO\",\"cu000008legacy\",624000,43000,667000,200000,467000,\"COD\",\"TIMO\",\"Nguyễn Thị Hoa\",\"0912345678\",\"7 Láng, Phường Láng, Quận Đống Đa, Thành phố Hà Nội\",\"x\",\"NGUYEN THI HOA\",null,null,\"2026-01-29T01:00:00.000Z\",\"2026-01-29T01:00:00.000Z\",\"2026-01-29T05:00:00.000Z\",\"2026-01-30T06:00:00.000Z\",null,\"2026-01-29T00:00:00.000Z\",\"2026-02-01T09:00:00.000Z\"]"
+        }
+      ],
+      "legacySha256": "456383867bfa68e710ad4cdfe5e271e8478ad85b701b1dc2d4b8c31097f6d80f",
+      "d1Sha256": "940f4d815f64f463883e610578917bdefa5ae33cebd5b5c72013403d2edc546e",
+      "status": "MISMATCH"
+    },
+    {
+      "table": "order_items",
+      "legacy": 1000,
+      "d1": 1000,
+      "missing": 0,
+      "extra": 0,
+      "different": 0,
+      "sample": [],
+      "legacySha256": "14309b2a7033ad77c9f0bb3938c6168fbeb0f1c99b982191b300b633915181b6",
+      "d1Sha256": "14309b2a7033ad77c9f0bb3938c6168fbeb0f1c99b982191b300b633915181b6",
+      "status": "MATCH"
+    },
+    {
+      "table": "order_events",
+      "legacy": 640,
+      "d1": 640,
+      "missing": 0,
+      "extra": 0,
+      "different": 0,
+      "sample": [],
+      "legacySha256": "7d394b6fc68835459a4163b0614cc1e4356115dedc4135fc05f906b96ab89414",
+      "d1Sha256": "7d394b6fc68835459a4163b0614cc1e4356115dedc4135fc05f906b96ab89414",
+      "status": "MATCH"
+    },
+    {
+      "table": "bank_transactions",
+      "legacy": 201,
+      "d1": 201,
+      "missing": 0,
+      "extra": 0,
+      "different": 0,
+      "sample": [],
+      "legacySha256": "eea17cf128ac587e7b5839cf97fb8c1db2a3c80a8b4a33738046cffb5af7c195",
+      "d1Sha256": "eea17cf128ac587e7b5839cf97fb8c1db2a3c80a8b4a33738046cffb5af7c195",
+      "status": "MATCH"
+    }
+  ],
+  "totals": [
+    {
+      "name": "orders.total",
+      "legacy": 246382000,
+      "d1": 246382000,
+      "status": "MATCH"
+    },
+    {
+      "name": "orders.deposit_amount",
+      "legacy": 131086000,
+      "d1": 131086000,
+      "status": "MATCH"
+    },
+    {
+      "name": "orders.remaining_amount",
+      "legacy": 115296000,
+      "d1": 115296000,
+      "status": "MATCH"
+    },
+    {
+      "name": "order_items.qty×price",
+      "legacy": 234891000,
+      "d1": 234891000,
+      "status": "MATCH"
+    },
+    {
+      "name": "products.quantity",
+      "legacy": 539,
+      "d1": 539,
+      "status": "MATCH"
+    },
+    {
+      "name": "bank_transactions.amount",
+      "legacy": 64649000,
+      "d1": 64649000,
+      "status": "MATCH"
+    }
+  ]
+}

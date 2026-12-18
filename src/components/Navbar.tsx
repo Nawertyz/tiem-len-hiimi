@@ -1,8 +1,7 @@
-"use client";
 
-import Link from "next/link";
+import { Link } from "@/lib/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useSession, signOut } from "next-auth/react";
+import { useSession, signOut } from "@/lib/session";
 import { useCart } from "@/components/cart/CartContext";
 import { ShoppingBag, User, Menu, X } from "lucide-react";
 
@@ -32,7 +31,7 @@ export function Navbar() {
   return (
     <>
       {/* ================= HEADER ================= */}
-      <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur">
+      <header className="sticky top-0 z-50 border-b border-stone-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-3">
           {/* ===== MOBILE / TABLET ===== */}
           <div className="lg:hidden flex items-center h-12 gap-2">
@@ -40,7 +39,7 @@ export function Navbar() {
             <div className="flex items-center gap-2 flex-none">
               <button
                 onClick={() => setMobileOpen((v) => !v)}
-                className="p-2 rounded-lg hover:bg-gray-50 transition"
+                className="p-2 rounded-lg hover:bg-stone-50 transition"
                 aria-label={mobileOpen ? "Đóng menu" : "Mở menu"}
                 aria-expanded={mobileOpen}
               >
@@ -57,7 +56,7 @@ export function Navbar() {
               {!isAdmin && (
                 <Link
                   href="/cart"
-                  className="inline-flex items-center p-2 rounded-lg hover:bg-gray-50"
+                  className="inline-flex items-center p-2 rounded-lg hover:bg-stone-50"
                   aria-label="Giỏ hàng"
                 >
                   {/* bọc icon để badge bám sát icon, không bị xa do padding */}
@@ -77,7 +76,7 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={() => setOpenMenu((v) => !v)}
-                    className="inline-flex items-center gap-2 rounded-full border px-3 h-9 text-sm hover:bg-gray-50"
+                    className="inline-flex items-center gap-2 rounded-full border px-3 h-9 text-sm hover:bg-stone-50"
                   >
                     <User className="h-4 w-4" />
                     <span className="max-w-[120px] truncate">{displayName}</span>
@@ -90,21 +89,21 @@ export function Navbar() {
                           <Link
                             href="/account?view=profile"
                             onClick={() => setOpenMenu(false)}
-                            className="block px-4 py-2 hover:bg-gray-50"
+                            className="block px-4 py-2 hover:bg-stone-50"
                           >
                             Thông tin cá nhân
                           </Link>
                           <Link
                             href="/account?view=password"
                             onClick={() => setOpenMenu(false)}
-                            className="block px-4 py-2 hover:bg-gray-50"
+                            className="block px-4 py-2 hover:bg-stone-50"
                           >
                             Đổi mật khẩu
                           </Link>
                           <Link
                             href="/admin/orders"
                             onClick={() => setOpenMenu(false)}
-                            className="block px-4 py-2 hover:bg-gray-50"
+                            className="block px-4 py-2 hover:bg-stone-50"
                           >
                             Quản lý đơn hàng
                           </Link>
@@ -114,21 +113,21 @@ export function Navbar() {
                           <Link
                             href="/account?view=profile"
                             onClick={() => setOpenMenu(false)}
-                            className="block px-4 py-2 hover:bg-gray-50"
+                            className="block px-4 py-2 hover:bg-stone-50"
                           >
                             Thông tin cá nhân
                           </Link>
                           <Link
                             href="/account?view=password"
                             onClick={() => setOpenMenu(false)}
-                            className="block px-4 py-2 hover:bg-gray-50"
+                            className="block px-4 py-2 hover:bg-stone-50"
                           >
                             Đổi mật khẩu
                           </Link>
                           <Link
                             href="/orders"
                             onClick={() => setOpenMenu(false)}
-                            className="block px-4 py-2 hover:bg-gray-50"
+                            className="block px-4 py-2 hover:bg-stone-50"
                           >
                             Đơn hàng của tôi
                           </Link>
@@ -139,7 +138,7 @@ export function Navbar() {
                       <button
                         type="button"
                         onClick={() => signOut()}
-                        className="w-full text-left px-4 py-2 hover:bg-gray-50"
+                        className="w-full text-left px-4 py-2 hover:bg-stone-50"
                       >
                         Đăng xuất
                       </button>
@@ -156,7 +155,7 @@ export function Navbar() {
                   </Link>
                   <Link
                     href="/register"
-                    className="inline-flex items-center justify-center whitespace-nowrap rounded-full border px-3 h-9 text-sm hover:bg-gray-50"
+                    className="hidden sm:inline-flex items-center justify-center whitespace-nowrap rounded-full border px-3 h-9 text-sm hover:bg-stone-50"
                   >
                     Đăng ký
                   </Link>
@@ -210,7 +209,7 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={() => setOpenMenu((v) => !v)}
-                    className="hover:text-hiimi-600 inline-flex items-center gap-2 rounded-full border px-3 py-2 hover:bg-gray-50"
+                    className="hover:text-hiimi-600 inline-flex items-center gap-2 rounded-full border px-3 py-2 hover:bg-stone-50"
                   >
                     <User className="h-4 w-4" />
                     <span className="max-w-[160px] truncate">{displayName}</span>
@@ -221,14 +220,14 @@ export function Navbar() {
                       <Link
                         href="/account?view=profile"
                         onClick={() => setOpenMenu(false)}
-                        className="block px-4 py-2 hover:bg-gray-50"
+                        className="block px-4 py-2 hover:bg-stone-50"
                       >
                         Thông tin cá nhân
                       </Link>
                       <Link
                         href="/account?view=password"
                         onClick={() => setOpenMenu(false)}
-                        className="block px-4 py-2 hover:bg-gray-50"
+                        className="block px-4 py-2 hover:bg-stone-50"
                       >
                         Đổi mật khẩu
                       </Link>
@@ -236,7 +235,7 @@ export function Navbar() {
                         <Link
                           href="/orders"
                           onClick={() => setOpenMenu(false)}
-                          className="block px-4 py-2 hover:bg-gray-50"
+                          className="block px-4 py-2 hover:bg-stone-50"
                         >
                           Đơn hàng của tôi
                         </Link>
@@ -245,7 +244,7 @@ export function Navbar() {
                       <button
                         type="button"
                         onClick={() => signOut()}
-                        className="w-full text-left px-4 py-2 hover:bg-gray-50"
+                        className="w-full text-left px-4 py-2 hover:bg-stone-50"
                       >
                         Đăng xuất
                       </button>
@@ -262,7 +261,7 @@ export function Navbar() {
                   </Link>
                   <Link
                     href="/register"
-                    className="inline-flex items-center justify-center whitespace-nowrap rounded-full border px-4 h-10 leading-none hover:bg-gray-50"
+                    className="inline-flex items-center justify-center whitespace-nowrap rounded-full border px-4 h-10 leading-none hover:bg-stone-50"
                   >
                     Đăng ký
                   </Link>
@@ -302,7 +301,7 @@ export function Navbar() {
           <nav className="flex-1 space-y-2 text-sm">
             <Link
               href="/"
-              className="block rounded-lg px-3 py-2 hover:bg-gray-50"
+              className="block rounded-lg px-3 py-2 hover:bg-stone-50"
               onClick={() => setMobileOpen(false)}
             >
               Trang chủ
@@ -312,30 +311,39 @@ export function Navbar() {
               <>
                 <Link
                   href="/products"
-                  className="block rounded-lg px-3 py-2 hover:bg-gray-50"
+                  className="block rounded-lg px-3 py-2 hover:bg-stone-50"
                   onClick={() => setMobileOpen(false)}
                 >
                   Sản phẩm
                 </Link>
                 <Link
                   href="/about"
-                  className="block rounded-lg px-3 py-2 hover:bg-gray-50"
+                  className="block rounded-lg px-3 py-2 hover:bg-stone-50"
                   onClick={() => setMobileOpen(false)}
                 >
                   Giới thiệu
                 </Link>
                 <Link
                   href="/contact"
-                  className="block rounded-lg px-3 py-2 hover:bg-gray-50"
+                  className="block rounded-lg px-3 py-2 hover:bg-stone-50"
                   onClick={() => setMobileOpen(false)}
                 >
                   Liên hệ
                 </Link>
+                {!data?.user ? (
+                  <Link
+                    href="/register"
+                    className="block rounded-lg px-3 py-2 hover:bg-stone-50"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Đăng ký tài khoản
+                  </Link>
+                ) : null}
               </>
             ) : (
               <Link
                 href="/admin/orders"
-                className="block rounded-lg px-3 py-2 hover:bg-gray-50"
+                className="block rounded-lg px-3 py-2 hover:bg-stone-50"
                 onClick={() => setMobileOpen(false)}
               >
                 Quản lý đơn hàng
@@ -343,7 +351,7 @@ export function Navbar() {
             )}
           </nav>
 
-          <div className="text-xs text-gray-500">© Tiệm Len Hiimi</div>
+          <div className="text-xs text-stone-600">© Tiệm Len Hiimi</div>
         </aside>
       </div>
     </>

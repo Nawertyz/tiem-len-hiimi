@@ -1,96 +1,66 @@
-import Link from "next/link";
-import Image from "next/image";
-import { prisma } from "@/lib/prisma";
-import { formatVND } from "@/lib/money";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { getSiteContent } from "@/lib/siteContent";
+import { Link } from '@/lib/navigation';
+import Image from '@/components/Img';
+import { ButtonLink } from '@/components/ui/ButtonLink';
+import { ProductCard } from '@/components/products/ProductCard';
+import { useApi } from '@/lib/useApi';
+import type { Product } from '@/lib/types';
 
-export default async function HomePage() {
-  const site = await getSiteContent();
+interface Site {
+  heroTitle: string;
+  heroSubtitle: string;
+  featuredProductIds: string[];
+}
 
-  const featuredIds = Array.isArray(site.featuredProductIds) ? site.featuredProductIds.filter(Boolean) : [];
-
-  const products = await prisma.product.findMany({
-    where: {
-      isActive: true,
-      ...(featuredIds.length ? { id: { in: featuredIds } } : {}),
-    },
-    ...(featuredIds.length ? {} : { take: 6, orderBy: { createdAt: "desc" } }),
-  });
+export default function HomePage() {
+  const site = useApi<Site>('/api/site');
+  const ids = site.data?.featuredProductIds?.filter(Boolean) ?? [];
+  const products = useApi<Product[]>(site.data ? (ids.length ? `/api/products?ids=${ids.map(encodeURIComponent).join(',')}` : '/api/products?limit=6') : null);
 
   return (
-    <div className="space-y-10">
-      <section className="rounded-3xl bg-gradient-to-br from-hiimi-50 to-white border p-8 md:p-12">
-        <div className="grid gap-8 md:grid-cols-2 items-center">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-extrabold leading-tight">
-              {site.heroTitle || "Tiệm len Hiimi"}
-            </h1>
-            <p className="text-gray-600 mt-4">{site.heroSubtitle || "Sản phẩm móc len thủ công"}</p>
-            <div className="mt-6 flex gap-3">
-              <Link href="/products"><Button>Xem sản phẩm</Button></Link>
-              <Link href="/contact"><Button variant="outline">Liên hệ</Button></Link>
-            </div>
-            <div className="mt-6 text-sm text-gray-500">
-              * Mọi đơn hàng cọc 30% trước, phần còn lại COD khi nhận.
-            </div>
+    <div className="space-y-12">
+      <section className="grid items-center gap-8 md:grid-cols-2">
+        <div>
+          <p className="text-sm font-medium uppercase tracking-widest text-hiimi-700">Handmade tại Hà Nội</p>
+          <h1 className="mt-3 text-3xl font-bold leading-tight text-stone-900 md:text-5xl">{site.data?.heroTitle || 'Tiệm len Hiimi'}</h1>
+          <p className="mt-4 max-w-md text-lg text-stone-700">{site.data?.heroSubtitle || 'Sản phẩm móc len thủ công'}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <ButtonLink href="/products">Xem sản phẩm</ButtonLink>
+            <ButtonLink href="/contact" variant="outline">Liên hệ đặt riêng</ButtonLink>
           </div>
-          <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border">
-            {/* Ảnh local, bạn có thể thay bằng file khác trong thư mục /public */}
-            <Image
-              src="/hero.jpg"
-              alt="Tiệm len Hiimi"
-              fill
-              className="object-cover"
-              priority
-            />
-          </div>
+          <p className="mt-6 text-sm text-stone-600">Cọc 30% để giữ đơn, phần còn lại thanh toán khi nhận hàng (COD).</p>
+        </div>
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-stone-200">
+          <Image src="/brand-hero.jpg" alt="Sản phẩm móc len của Tiệm len Hiimi" fill className="object-cover" priority />
         </div>
       </section>
 
       <section>
-        <div className="flex items-end justify-between mb-4">
-          <h2 className="text-2xl font-bold">Sản phẩm nổi bật</h2>
-          <Link href="/products" className="text-sm text-hiimi-700 hover:underline">Xem tất cả</Link>
+        <div className="mb-4 flex items-end justify-between">
+          <h2 className="text-2xl font-semibold text-stone-900">Sản phẩm nổi bật</h2>
+          <Link href="/products" className="text-sm font-medium text-hiimi-700 underline-offset-4 hover:underline">Xem tất cả</Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((p) => {
-            const imgs: string[] = JSON.parse(p.imagesJson);
-            return (
-              <Card key={p.id} className="p-0 overflow-hidden">
-                <div className="relative aspect-[4/3]">
-                  <Image src={imgs[0]} alt={p.name} fill className="object-cover" />
-                </div>
-                <div className="p-5">
-                  <div className="font-semibold line-clamp-1">{p.name}</div>
-                  <div className="text-sm text-gray-600 mt-1">{formatVND(p.price)}</div>
-                  <div className="text-xs text-gray-500 mt-1">
-                    {p.quantity > 0 ? `Còn ${p.quantity} sản phẩm` : "Hết hàng"}
-                  </div>
-                  <div className="mt-4">
-                    <Link href={`/products/${p.slug}`}><Button className="w-full">Xem chi tiết</Button></Link>
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+        {products.loading && !products.data ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }, (_, i) => <div key={i} className="aspect-[4/3] animate-pulse rounded-xl bg-stone-200" />)}
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {(products.data ?? []).map((p) => <ProductCard key={p.id} p={p} />)}
+          </div>
+        )}
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <div className="font-semibold">Handmade 100%</div>
-          <div className="text-sm text-gray-600 mt-2">Mỗi sản phẩm được móc tỉ mỉ, đảm bảo chắc tay.</div>
-        </Card>
-        <Card>
-          <div className="font-semibold">Nhận đặt theo màu</div>
-          <div className="text-sm text-gray-600 mt-2">Bạn chọn tone màu, Hiimi làm theo yêu cầu.</div>
-        </Card>
-        <Card>
-          <div className="font-semibold">Cọc 30% – giữ đơn</div>
-          <div className="text-sm text-gray-600 mt-2">Cọc để shop xác nhận, còn lại COD khi nhận hàng.</div>
-        </Card>
+      <section className="grid gap-4 border-t border-stone-200 pt-10 md:grid-cols-3">
+        {[
+          ['Handmade 100%', 'Mỗi sản phẩm được móc tỉ mỉ, đảm bảo chắc tay.'],
+          ['Nhận đặt theo màu', 'Bạn chọn tone màu, Hiimi làm theo yêu cầu.'],
+          ['Cọc 30% – giữ đơn', 'Cọc để shop xác nhận, còn lại COD khi nhận hàng.'],
+        ].map(([t, d]) => (
+          <div key={t}>
+            <div className="font-semibold text-stone-900">{t}</div>
+            <div className="mt-1 text-sm text-stone-600">{d}</div>
+          </div>
+        ))}
       </section>
     </div>
   );

@@ -1,0 +1,23 @@
+# run-migration-test.sh — 2026-12-16T15:44:36Z
+PASS  fixture (9 Prisma migrations + data): {"users":61,"products":40,"orders":400,"items":1000,"events":640,"bankTx":201}
+PASS  export → SQL (2343 INSERT)
+PASS  schema 0001 on fresh local D1
+PASS  import into local D1
+PASS  reconcile row-by-row + money totals (see reconcile.json)
+PASS  reconcile detects a single altered row
+PASS  export refuses inconsistent data (duplicate email by case, wrong total) and writes no SQL
+PASS  export reports the public seed account admin@hiimi.local / Admin@123 (DEF-T29)
+PASS  legacy admin logs in with the old bcrypt password (email case-insensitive)
+PASS  bcrypt hash upgraded to PBKDF2 on first login
+PASS  second login works with the upgraded hash
+PASS  admin sees the 40 migrated cancelled orders
+PASS  cancel reason carried over from order events
+PASS  admin report endpoint answers on migrated data
+PASS  legacy customer logs in
+PASS  customer sees own migrated orders
+PASS  migrated products are listed (inactive excluded)
+PASS  upload 54 legacy images into D1 via admin API
+PASS  repoint image references
+PASS  no /uploads references left
+PASS  migrated image is served from D1 (/api/files/products/product_1797435872338_c30d0880.jpg)
+workdir: /tmp/hiimi-mig-Um1p
